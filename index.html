@@ -3067,7 +3067,7 @@ function openTutOverlay(){
   document.body.appendChild(ov);document.body.style.overflow="hidden";
 }
 window.addEventListener("message",e=>{if(e.data&&e.data.sp==="tutclose"){document.querySelector(".tutov")?.remove();document.body.style.overflow=""}});
-document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#btut2"))openTutOverlay()});
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#btut2")){const d=$("#dlg");if(d.open)d.close();openTutOverlay()}});
 const TUT_Q=new URLSearchParams(location.search).get("tut");
 if(TUT_Q){S.tutEmbed=TUT_Q==="r2"&&window.parent!==window;render();tutStart(TUT_Q==="r2"?tutR2K():0)}else
 render();
@@ -3213,7 +3213,7 @@ function maybeR2Popup(){
     <li>11ターン目から空賊基地をLv4にでき、竜騎士王を作れる</li>
     <li>得点 −10点</li></ul>
     <div class="sub" style="margin-top:4px">覚醒するのは、1ラウンド目に最高得点から30点以上離された人のうち下位の人（2〜4人なら1人、5〜6人なら2人まで）。覚醒しなかった人は、1位14・2位13・3位以下12ターン目からLv4にできます。</div></div>
-  <div class="row" style="margin-top:8px"><button class="primary" id="dclose">わかった</button></div>`;
+  <div class="row" style="margin-top:8px"><button class="primary" id="dclose">わかった</button><button id="btut2">🧙 チュートリアルで練習</button></div>`;
   d.showModal();$("#dclose").onclick=()=>d.close();
 }
 const renderBase=render;render=function(){renderBase();
