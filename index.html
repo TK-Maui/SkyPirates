@@ -130,7 +130,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .tutov{position:fixed;inset:0;z-index:9999;background:var(--bg,#fff)}.tutov iframe{width:100%;height:100%;border:0;display:block}
 .tutcoach .tutface{font-size:30px;line-height:1;margin-right:4px}
 .tutcoach.ingame{position:sticky;top:0;z-index:5;padding:8px 10px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}.tutcoach.ingame .tutface{font-size:24px}
-#tutspot{position:fixed;inset:0;z-index:40;pointer-events:none}#tutspot svg{display:block}
+#tutspot{position:absolute;left:0;top:0;z-index:40;pointer-events:none;overflow:hidden}#tutspot svg{display:block}
 .tutring{fill:none;stroke:#f2c14e;stroke-width:3;animation:tutpulse 1.1s ease-in-out infinite}
 @keyframes tutpulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}
 .tutcoach.ingame{z-index:41}
@@ -172,7 +172,7 @@ dialog.tutdim button:not(.tutglow):not(#dclose){opacity:.35}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.4.1（2026/12/3版：チュートリアルで押すボタンを強調（ほかは暗く）・違うボタンは止めて案内・操作する場所まで自動で画面を動かす／v1.4.0：2ラウンド目のチュートリアルを追加（覚醒とLv4の違い・Lv4の建物・竜騎士王の作り方と強化・2パターンの竜騎士王で攻撃。タイトル・目次・中間発表から）／v1.3.2：チュートリアルの奪還を「取られた4マス」に・侵略の説明を「竜騎士を同じマスに重ねる」に／v1.3.1：チュートリアルをターンなしのセクション形式に（前半・後半でやることを、ルールごとに練習。目次つき）／v1.3.0：チュートリアルを追加・封鎖のターンは建設か奪還を選べる・侵略で光っていないマスに竜騎士を置けない／v1.2.2：CPUが建物を散らして建てる・攻められても竜騎士を作り続ける・奪還しすぎない／スマホでダイアログ下のボタンが押せない不具合を修正／CPUがランドマーク・空賊基地Lv3を確実に目指す・マスを長押しで耐久・得点・修繕を確認／得点の早見表／耐久はカウントダウン／2ラウンド目のお知らせ／天翔使いの2マス目は建物があってもOK／CPUを強化・労働でルーレットの演出・CPU対戦（普通・強い）を追加・侵略の編成画面で取りやめられる・侵略できる島がないときは侵略を選べない・部屋を作った人は前のフェーズに戻せる（テスト用）・空賊基地Lv4は1ラウンド目の順位で11〜14ターン目から・2人でも覚醒・行動の記録（リプレイ）を保存・同数で最多なら後から当てた人に得点・設定からルールブックが見られる・キングのいるマスにも建設可・同盟を廃止して覚醒だけに・Lv4の解放（2R14ターン目から）・フェーズの制限時間（設定で変更）・他の人の基地とキャラが見える・竜騎士王の攻撃回数を表示・奪還でキャラがいなくても終えられるよう修正・同盟・覚醒後に「建てる」が押せないことがある不具合を修正・編成後に狼煙の塔や基地が壊されても配置できるよう修正・直接つながらないときは中継サーバー経由でつなぐ・視察フェーズ以降に子の端末が止まる不具合を修正・参加し直すときに止まらないよう改善・建物の位置ボーナス（中央ほど高得点）・同じ島への侵略順は得点→マリー→抽選・キングが建物に止まるとボーナス・直前のマスに戻れない・1列目はA・B・G・Hだけ建設可・通信が止まったときの復帰・タイトル画像を背景に・得点一覧ボタン・労働は誰でも500マリー×目・天翔使いの選択制限・ターン終わりの修繕確認・売却所は建設で建て直し）";
+const VERSION = "v1.4.2（2026/12/3版：チュートリアルの強調がスマホでずれる不具合を修正／v1.4.1：チュートリアルで押すボタンを強調（ほかは暗く）・違うボタンは止めて案内・操作する場所まで自動で画面を動かす／v1.4.0：2ラウンド目のチュートリアルを追加（覚醒とLv4の違い・Lv4の建物・竜騎士王の作り方と強化・2パターンの竜騎士王で攻撃。タイトル・目次・中間発表から）／v1.3.2：チュートリアルの奪還を「取られた4マス」に・侵略の説明を「竜騎士を同じマスに重ねる」に／v1.3.1：チュートリアルをターンなしのセクション形式に（前半・後半でやることを、ルールごとに練習。目次つき）／v1.3.0：チュートリアルを追加・封鎖のターンは建設か奪還を選べる・侵略で光っていないマスに竜騎士を置けない／v1.2.2：CPUが建物を散らして建てる・攻められても竜騎士を作り続ける・奪還しすぎない／スマホでダイアログ下のボタンが押せない不具合を修正／CPUがランドマーク・空賊基地Lv3を確実に目指す・マスを長押しで耐久・得点・修繕を確認／得点の早見表／耐久はカウントダウン／2ラウンド目のお知らせ／天翔使いの2マス目は建物があってもOK／CPUを強化・労働でルーレットの演出・CPU対戦（普通・強い）を追加・侵略の編成画面で取りやめられる・侵略できる島がないときは侵略を選べない・部屋を作った人は前のフェーズに戻せる（テスト用）・空賊基地Lv4は1ラウンド目の順位で11〜14ターン目から・2人でも覚醒・行動の記録（リプレイ）を保存・同数で最多なら後から当てた人に得点・設定からルールブックが見られる・キングのいるマスにも建設可・同盟を廃止して覚醒だけに・Lv4の解放（2R14ターン目から）・フェーズの制限時間（設定で変更）・他の人の基地とキャラが見える・竜騎士王の攻撃回数を表示・奪還でキャラがいなくても終えられるよう修正・同盟・覚醒後に「建てる」が押せないことがある不具合を修正・編成後に狼煙の塔や基地が壊されても配置できるよう修正・直接つながらないときは中継サーバー経由でつなぐ・視察フェーズ以降に子の端末が止まる不具合を修正・参加し直すときに止まらないよう改善・建物の位置ボーナス（中央ほど高得点）・同じ島への侵略順は得点→マリー→抽選・キングが建物に止まるとボーナス・直前のマスに戻れない・1列目はA・B・G・Hだけ建設可・通信が止まったときの復帰・タイトル画像を背景に・得点一覧ボタン・労働は誰でも500マリー×目・天翔使いの選択制限・ターン終わりの修繕確認・売却所は建設で建て直し）";
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -3117,12 +3117,14 @@ function tutApplyFocus(){
   const pe=els.filter(e=>!e.closest("dialog"));
   if(!pe.length||dlgOpen){if(ov.dataset.sig!==""){ov.innerHTML="";ov.dataset.sig=""}}
   else{
-    const holes=pe.map(e=>e.getBoundingClientRect());const coach=document.querySelector(".tutcoach.ingame");
-    const all=holes.concat(coach?[coach.getBoundingClientRect()]:[]);
-    const sig=all.map(r=>[r.left,r.top,r.width,r.height].map(Math.round).join(",")).join(";")+"|"+innerWidth+"x"+innerHeight;
-    if(ov.dataset.sig!==sig){ov.dataset.sig=sig;const P=6;
-      ov.innerHTML=`<svg width="100%" height="100%"><defs><mask id="tutmask"><rect width="100%" height="100%" fill="#fff"/>${all.map(r=>`<rect x="${r.left-P}" y="${r.top-P}" width="${r.width+2*P}" height="${r.height+2*P}" rx="10" fill="#000"/>`).join("")}</mask></defs>
-      <rect width="100%" height="100%" fill="rgba(0,0,0,.58)" mask="url(#tutmask)"/>${holes.map(r=>`<rect class="tutring" x="${r.left-P}" y="${r.top-P}" width="${r.width+2*P}" height="${r.height+2*P}" rx="10"/>`).join("")}</svg>`}
+    /* 位置はページ全体の座標で持つ（スマホでツールバーが出入りしても、スクロールしてもずれない） */
+    const sx=scrollX,sy=scrollY,de=document.documentElement;
+    const W=de.clientWidth,H=Math.max(de.scrollHeight,document.body.scrollHeight,innerHeight);
+    const holes=pe.map(e=>{const r=e.getBoundingClientRect();return {x:r.left+sx,y:r.top+sy,w:r.width,h:r.height}});
+    const sig=holes.map(r=>[r.x,r.y,r.w,r.h].map(Math.round).join(",")).join(";")+"|"+W+"x"+H;
+    if(ov.dataset.sig!==sig){ov.dataset.sig=sig;const P=6;ov.style.width=W+"px";ov.style.height=H+"px";
+      ov.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><mask id="tutmask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${holes.map(r=>`<rect x="${r.x-P}" y="${r.y-P}" width="${r.w+2*P}" height="${r.h+2*P}" rx="10" fill="#000"/>`).join("")}</mask></defs>
+      <rect width="${W}" height="${H}" fill="rgba(0,0,0,.58)" mask="url(#tutmask)"/></svg>`}
   }
   /* 押してほしいところが変わったら、そこまで画面を動かす */
   if(S.tut.focusKey&&S.tut.focusKey!==S.tut.scrolledKey){S.tut.scrolledKey=S.tut.focusKey;const e=els[0];
