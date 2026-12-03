@@ -130,6 +130,13 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .tutov{position:fixed;inset:0;z-index:9999;background:var(--bg,#fff)}.tutov iframe{width:100%;height:100%;border:0;display:block}
 .tutcoach .tutface{font-size:30px;line-height:1;margin-right:4px}
 .tutcoach.ingame{position:sticky;top:0;z-index:5;padding:8px 10px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}.tutcoach.ingame .tutface{font-size:24px}
+#tutspot{position:fixed;inset:0;z-index:40;pointer-events:none}#tutspot svg{display:block}
+.tutring{fill:none;stroke:#f2c14e;stroke-width:3;animation:tutpulse 1.1s ease-in-out infinite}
+@keyframes tutpulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}
+.tutcoach.ingame{z-index:41}
+.tutglow{outline:3px solid #f2c14e!important;outline-offset:2px;animation:tutglow 1.1s ease-in-out infinite}
+@keyframes tutglow{0%,100%{outline-color:#f2c14e}50%{outline-color:rgba(242,193,78,.35)}}
+dialog.tutdim button:not(.tutglow):not(#dclose){opacity:.35}
 .tutshape{font-family:ui-monospace,Menlo,monospace;letter-spacing:3px;line-height:1.25}
 .tutpop h3{margin:0 0 6px}.tutpop ul,.tutpop ol{margin:4px 0 0 18px;padding:0}.tutpop li{margin:2px 0}.tutpop p{margin:6px 0}
 
@@ -165,7 +172,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.4.0（2026/12/2版：2ラウンド目のチュートリアルを追加（覚醒とLv4の違い・Lv4の建物・竜騎士王の作り方と強化・2パターンの竜騎士王で攻撃。タイトル・目次・中間発表から）／v1.3.2：チュートリアルの奪還を「取られた4マス」に・侵略の説明を「竜騎士を同じマスに重ねる」に／v1.3.1：チュートリアルをターンなしのセクション形式に（前半・後半でやることを、ルールごとに練習。目次つき）／v1.3.0：チュートリアルを追加・封鎖のターンは建設か奪還を選べる・侵略で光っていないマスに竜騎士を置けない／v1.2.2：CPUが建物を散らして建てる・攻められても竜騎士を作り続ける・奪還しすぎない／スマホでダイアログ下のボタンが押せない不具合を修正／CPUがランドマーク・空賊基地Lv3を確実に目指す・マスを長押しで耐久・得点・修繕を確認／得点の早見表／耐久はカウントダウン／2ラウンド目のお知らせ／天翔使いの2マス目は建物があってもOK／CPUを強化・労働でルーレットの演出・CPU対戦（普通・強い）を追加・侵略の編成画面で取りやめられる・侵略できる島がないときは侵略を選べない・部屋を作った人は前のフェーズに戻せる（テスト用）・空賊基地Lv4は1ラウンド目の順位で11〜14ターン目から・2人でも覚醒・行動の記録（リプレイ）を保存・同数で最多なら後から当てた人に得点・設定からルールブックが見られる・キングのいるマスにも建設可・同盟を廃止して覚醒だけに・Lv4の解放（2R14ターン目から）・フェーズの制限時間（設定で変更）・他の人の基地とキャラが見える・竜騎士王の攻撃回数を表示・奪還でキャラがいなくても終えられるよう修正・同盟・覚醒後に「建てる」が押せないことがある不具合を修正・編成後に狼煙の塔や基地が壊されても配置できるよう修正・直接つながらないときは中継サーバー経由でつなぐ・視察フェーズ以降に子の端末が止まる不具合を修正・参加し直すときに止まらないよう改善・建物の位置ボーナス（中央ほど高得点）・同じ島への侵略順は得点→マリー→抽選・キングが建物に止まるとボーナス・直前のマスに戻れない・1列目はA・B・G・Hだけ建設可・通信が止まったときの復帰・タイトル画像を背景に・得点一覧ボタン・労働は誰でも500マリー×目・天翔使いの選択制限・ターン終わりの修繕確認・売却所は建設で建て直し）";
+const VERSION = "v1.4.1（2026/12/3版：チュートリアルで押すボタンを強調（ほかは暗く）・違うボタンは止めて案内・操作する場所まで自動で画面を動かす／v1.4.0：2ラウンド目のチュートリアルを追加（覚醒とLv4の違い・Lv4の建物・竜騎士王の作り方と強化・2パターンの竜騎士王で攻撃。タイトル・目次・中間発表から）／v1.3.2：チュートリアルの奪還を「取られた4マス」に・侵略の説明を「竜騎士を同じマスに重ねる」に／v1.3.1：チュートリアルをターンなしのセクション形式に（前半・後半でやることを、ルールごとに練習。目次つき）／v1.3.0：チュートリアルを追加・封鎖のターンは建設か奪還を選べる・侵略で光っていないマスに竜騎士を置けない／v1.2.2：CPUが建物を散らして建てる・攻められても竜騎士を作り続ける・奪還しすぎない／スマホでダイアログ下のボタンが押せない不具合を修正／CPUがランドマーク・空賊基地Lv3を確実に目指す・マスを長押しで耐久・得点・修繕を確認／得点の早見表／耐久はカウントダウン／2ラウンド目のお知らせ／天翔使いの2マス目は建物があってもOK／CPUを強化・労働でルーレットの演出・CPU対戦（普通・強い）を追加・侵略の編成画面で取りやめられる・侵略できる島がないときは侵略を選べない・部屋を作った人は前のフェーズに戻せる（テスト用）・空賊基地Lv4は1ラウンド目の順位で11〜14ターン目から・2人でも覚醒・行動の記録（リプレイ）を保存・同数で最多なら後から当てた人に得点・設定からルールブックが見られる・キングのいるマスにも建設可・同盟を廃止して覚醒だけに・Lv4の解放（2R14ターン目から）・フェーズの制限時間（設定で変更）・他の人の基地とキャラが見える・竜騎士王の攻撃回数を表示・奪還でキャラがいなくても終えられるよう修正・同盟・覚醒後に「建てる」が押せないことがある不具合を修正・編成後に狼煙の塔や基地が壊されても配置できるよう修正・直接つながらないときは中継サーバー経由でつなぐ・視察フェーズ以降に子の端末が止まる不具合を修正・参加し直すときに止まらないよう改善・建物の位置ボーナス（中央ほど高得点）・同じ島への侵略順は得点→マリー→抽選・キングが建物に止まるとボーナス・直前のマスに戻れない・1列目はA・B・G・Hだけ建設可・通信が止まったときの復帰・タイトル画像を背景に・得点一覧ボタン・労働は誰でも500マリー×目・天翔使いの選択制限・ターン終わりの修繕確認・売却所は建設で建て直し）";
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -2752,7 +2759,7 @@ const TUT=[
  /* ---------- 前半 ---------- */
  {half:"前半",sec:"キングの配置",setup:()=>{if(S.game.phase!=="setup")tutNewGame()},pop:()=>`<h3>👑 キングを置く</h3><p>まずは島の主、<b>キング</b>を置く。キングは<b>7列目か8列目</b>にしか置けん。</p>
   <p>置いた場所から、<b>生産施設3つ</b>と<b>売却所</b>が自動で並ぶ。</p>`,
-  task:"光っているマス（7列目か8列目）をタップして、キングを置こう",done:(g,me)=>me.setupDone},
+  fk:"king",task:"光っているマス（7列目か8列目）をタップして、キングを置こう",done:(g,me)=>me.setupDone},
  {half:"前半",sec:"生産施設と売却所",setup:()=>tutEarly("move"),pop:()=>`<h3>🏭 生産施設と売却所の開放</h3>
   <p>並んだ施設は、はじめは<b>未開放</b>（何も生まない）。<b>キングをその施設のマスに止める</b>と開放される。開放の<b>1ターン後から</b>、毎ターンの始めに資材が届くぞ。</p>
   ${tutTbl(["生産施設","作る資材"],[["⛏ 採掘製鉄所","不思議な石・タクミニウム"],["🔬 研究所","光沢の羽根・浮遊雲"],["⛩ 神域","神米・神水"]])}
@@ -2768,22 +2775,22 @@ const TUT=[
  {half:"前半",sec:"キングの移動",setup:()=>tutEarly("move"),pop:()=>`<h3>🚶 毎回、まずキングを動かす</h3>
   <ul><li><b>キングを周囲8マスのどれかへ1マス</b>動かす（<b>必ず動く</b>。直前にいたマスには戻れない）</li>
   <li><b>未開放の施設</b>に止まる → 開放</li><li><b>開放済みの建物</b>に止まる → <b>+300マリー</b></li><li><b>売却所</b>に止まる → そのときは多めに売れる</li></ul>`,
-  task:"光っているマスをタップしてキングを動かそう。施設の上に止まれば開放できるぞ",done:(g,me)=>me.ts.stage!=="move"},
+  fk:"move",task:"光っているマスをタップしてキングを動かそう。施設の上に止まれば開放できるぞ",done:(g,me)=>me.ts.stage!=="move"},
  {half:"前半",sec:"労働",setup:()=>tutEarly("choose"),pop:()=>`<h3>⚒ アクションを1つ選ぶ：労働</h3>
   <p>キングを動かしたら、<b>アクションを1つ</b>選ぶ。</p>
   ${tutTbl(["アクション","内容"],[["⚒ 労働","<b>500マリー×ルーレットの目</b>（1〜5）がもらえる"],["🏗 建設","建物を建てる・空賊基地を強くする（何個でも）"],["⚔ 侵略","相手の島に攻め込む（後半だけ）"],["🛡 奪還","自分の島を取り返す（後半だけ）"]])}
   <p style="margin-top:8px">全員が選ぶと、<b>労働→侵略→建設→奪還</b>の順に処理される。まずはお金を稼ごう。</p>`,
-  task:"「⚒ 労働」を選んで、ルーレットを回してみよう",done:(g,me)=>me.stats.labor>S.tut.m.labor},
+  fk:"labor",task:"「⚒ 労働」を選んで、ルーレットを回してみよう",done:(g,me)=>me.stats.labor>S.tut.m.labor},
  {half:"前半",sec:"建設",setup:()=>tutEarly("choose",true),pop:()=>`<h3>🏗 アクション：建設</h3>
   <p>「建設」を選ぶと、全員が選んだあとに<b>建設フェーズ</b>になる。お金と資材がある限り、<b>何個でも</b>建てられる。</p>
   ${tutTbl(["建物","おもな効果"],[["空賊基地","<b>キャラクターを作る場所</b>。レベルを上げると強いキャラが作れる（Lv1天翔使い／Lv2空賊／Lv3竜騎士）"],["生産施設（追加）","資材が増える（建てたときから開放済み）"],["資材倉庫","資材を持てる数 +10"],["ランドマーク","<b>5点</b>＋特別な効果（島ごとに1つ。条件があるものも）"]])}
   <ul style="margin-top:8px"><li>建物は<b>1つ2点</b>。さらに<b>中央に近いほど+1〜+3点</b>（マスの「+数字」）</li>
   <li><b>建てられないマス</b>：1列目のC〜F・相手に取られたマス（旗のあるマス）・建物があるマス</li></ul>`,
-  task:"アクションで「🏗 建設」を選ぼう",done:(g,me)=>(g.sub==="build"&&me.ts.action==="build")||bases(me).length>S.tut.m.bases},
- {half:"前半",sec:"建設",task:"「🏗 建てる」→「空賊基地」を選び、試しに<b>1列目の真ん中（1-D）</b>をタップしてみよう",done:(g,me)=>S.tut.flags.row1||bases(me).length>S.tut.m.bases},
+  fk:"buildAct",task:"アクションで「🏗 建設」を選ぼう",done:(g,me)=>(g.sub==="build"&&me.ts.action==="build")||bases(me).length>S.tut.m.bases},
+ {half:"前半",sec:"建設",fk:"row1",task:"「🏗 建てる」→「空賊基地」を選び、試しに<b>1列目の真ん中（1-D）</b>をタップしてみよう",done:(g,me)=>S.tut.flags.row1||bases(me).length>S.tut.m.bases},
  {half:"前半",sec:"建設",pop:()=>`<h3>⛔ 1列目の真ん中には建てられない</h3><p>そうじゃ、1列目に建てられるのは<b>A・B・G・H</b>の4マスだけ。建てられるマスは光って見えるぞ。</p>
   <p>もう1つ大事なこと。<b>建物を1か所に固めすぎるな</b>。後半、相手の竜騎士は「前の3マスと左右」をまとめて攻撃してくる。散らして建てれば、まとめて壊されにくい。</p>`,
-  task:"今度は光っているマスに<b>空賊基地</b>を建てよう（中央寄りほど得点が高い）",done:(g,me)=>bases(me).length>S.tut.m.bases},
+  fk:"base",task:"今度は光っているマスに<b>空賊基地</b>を建てよう（中央寄りほど得点が高い）",done:(g,me)=>bases(me).length>S.tut.m.bases},
  {half:"前半",sec:"前半のまとめ",pop:()=>`<h3>📋 前半でやること</h3>
   <ol><li>キングを動かして<b>生産施設と売却所を開放</b>する</li><li><b>労働</b>でお金を稼ぐ</li><li><b>建設</b>で施設・空賊基地を増やし、<b>空賊基地をLv3</b>まで育てる（竜騎士が作れる）</li><li><b>ランドマーク</b>を建てる（5点＋効果）</li></ol>
   <p>前半が終わると<b>視察</b>で相手の島が見えるようになり、後半は<b>侵略と奪還</b>ができるようになる。</p>`},
@@ -2793,7 +2800,7 @@ const TUT=[
   <p>キングを動かしたあとの<b>キャラ生成</b>で、空賊基地からキャラを作る（<b>基地1つにつき1回1体</b>）。作れるキャラは基地のレベルで決まる。</p>
   ${tutTbl(["キャラ","基地","資材","完成","できること"],[["天翔使い","Lv1","羽根3・神水3","すぐ","選んだマスと隣の<b>2マスを自分の領土</b>にする（侵略では足場づくり）"],["空賊","Lv2","雲5・神米5","すぐ","自分の領土に<b>旗</b>を立てる（旗1本＝2点）"],["竜騎士","Lv3","タク7・羽根10・雲10・神米10・神水10","1ターン後","<b>前の3マス＋左右</b>の5マスを攻撃"],["竜騎士王","Lv4","石5・神米10・神水10","3ターン後","2ラウンド目だけ。強化して攻撃回数・範囲を増やせる"]])}
   <ul style="margin-top:8px"><li>キャラは作った基地に所属する。<b>基地を壊されると出撃できない</b></li><li>出撃したキャラは、次のターンは<b>休息</b></li></ul>`,
-  task:"キャラ生成で、空賊基地Aの<b>竜騎士</b>を作ってみよう",done:(g,me)=>me.ts.genBases.length>0},
+  fk:"genRyu",task:"キャラ生成で、空賊基地Aの<b>竜騎士</b>を作ってみよう",done:(g,me)=>me.ts.genBases.length>0},
  {half:"後半",sec:"侵略",setup:()=>tutLate("choose"),pop:()=>`<h3>⚔ 侵略のルール</h3>
   <ol><li>アクションで「侵略」（遠征コスト<b>1,000マリー</b>）→ 攻める島と、出すキャラを決める（<b>編成</b>）</li>
   <li>相手の島の上にキャラを置く（<b>配置</b>）。処理の順は <b>天翔使い→空賊→竜騎士</b></li></ol>
@@ -2803,25 +2810,25 @@ const TUT=[
   <li>建物は<b>3回</b>（Lv4とランドマークは5回）当てると壊れる。一番多く当てた人に<b>3点＋500マリー</b>（ランドマークは5点＋1,500）</li>
   <li><b>キング</b>は7回当てると瀕死。<b>10点＋3,000マリー</b></li></ul>
   <div class="sub">盤面のオレンジ枠が攻撃範囲。相手の建物をタップすると、耐久や得点が見られる。</div>`,
-  task:"「⚔ 侵略」を選んで練習相手の島へ。<b>天翔使いで足場を作り、その上に竜騎士を置いて</b>建物を攻撃しよう。竜騎士を<b>同じマスに重ねて配置する</b>と、同じ建物に重ねて当てられるぞ",
+  fk:"invade",task:"「⚔ 侵略」を選んで練習相手の島へ。<b>天翔使いで足場を作り、その上に竜騎士を置いて</b>建物を攻撃しよう。竜騎士を<b>同じマスに重ねて配置する</b>と、同じ建物に重ねて当てられるぞ",
   done:(g,me)=>(me.ts.action==="invade"&&me.ts.planDone)||g.turn>S.tut.m.turn},
- {half:"後半",sec:"侵略",task:"結果は下の「記録」と「練習相手の島」のタブで見られる。見たら「次へ」",next:true},
+ {half:"後半",sec:"侵略",fk:"invRes",task:"結果は下の「記録」と「練習相手の島」のタブで見られる。見たら「次へ」",next:true},
  {half:"後半",sec:"奪還",setup:()=>{tutLate("choose");tutFoot()},pop:()=>`<h3>🛡 攻められた！奪還のルール</h3>
   <p>練習相手があなたの島に<b>足場（相手の色のマス）と旗</b>を作った…という想定じゃ。自分の島の盤面を見てみよう。</p>
   <ul><li>取られたマスは<b>自分の領土ではなくなる</b>（領土点が減り、そこには建てられない）。<b>旗</b>は1本2点、相手の点になる</li>
   <li>足場をそのままにすると、次の侵略でそこから攻撃される</li></ul>
   <p><b>奪還</b>（遠征コストなし）は、自分の島にキャラを置いて取り返す。処理の順は <b>竜騎士→空賊→天翔使い</b>。</p>
   ${tutTbl(["キャラ","奪還でできること"],[["天翔使い","取られたマスを<b>2マス取り返す</b>（旗のあるマスは取り返せない）"],["空賊","<b>敵の旗のマス</b>に置いて旗を抜く"],["竜騎士","自分の領土に立ち、<b>前（1列目の方向）と左右</b>にある敵の旗を壊す"]])}`,
-  task:"「🛡 奪還」を選ぼう。<b>空賊で旗を抜き、天翔使いで取られたマスを取り返す</b>",done:(g,me)=>(me.ts.action==="retake"&&me.ts.planDone)||g.turn>S.tut.m.turn},
- {half:"後半",sec:"奪還",task:"取り返せたか、自分の島の盤面と「記録」を見てみよう。見たら「次へ」",next:true},
+  fk:"retake",task:"「🛡 奪還」を選ぼう。<b>空賊で旗を抜き、天翔使いで取られたマスを取り返す</b>",done:(g,me)=>(me.ts.action==="retake"&&me.ts.planDone)||g.turn>S.tut.m.turn},
+ {half:"後半",sec:"奪還",fk:"retRes",task:"取り返せたか、自分の島の盤面と「記録」を見てみよう。見たら「次へ」",next:true},
  {half:"後半",sec:"修繕と建て直し",setup:()=>{tutLate("choose");tutRuin()},pop:()=>`<h3>🔧 修繕と建て直し</h3>
   <p>今度は、<b>施設と売却所を壊された</b>という想定じゃ。</p>
   <ul><li>建物を壊されたターンの終わりに、<b>修繕するか</b>を選べる（<b>アクションはいらない</b>。後からでも「🔧 修繕」で直せる）</li>
   <li>修繕すると<b>2ターン後に復旧</b>。そのマスの<b>領土と旗も戻る</b>。施設と基地は、直すとレベルが1つ下がる</li></ul>
   ${tutTbl(["建物","修繕の費用"],[["生産施設","1,500マリー"],["空賊基地","500マリー＋石10・タク10"],["ランドマーク","1,000マリー＋資材各3"]])}
   <p style="margin-top:8px"><b>売却所と資材倉庫は修繕できない</b>。売却所は、<b>建設アクション</b>で好きなマスに<b>建て直す</b>（1,500マリー＋羽根10・雲10）。</p>`,
-  task:"壊された施設を<b>修繕</b>しよう（「🔧 修繕」か、盤面の壊れた施設をタップ）。終わったら「終える」",done:(g,me)=>me.ts.repairDone||g.sub!=="repair"},
- {half:"後半",sec:"修繕と建て直し",setup:()=>tutRebuildPrep(),task:"次は<b>売却所の建て直し</b>。「🏗 建設」を選び、「🏗 建てる」→「売却所の建て直し」で好きなマスに建てよう",
+  fk:"repair",task:"壊された施設を<b>修繕</b>しよう（「🔧 修繕」か、盤面の壊れた施設をタップ）。終わったら「終える」",done:(g,me)=>me.ts.repairDone||g.sub!=="repair"},
+ {half:"後半",sec:"修繕と建て直し",setup:()=>tutRebuildPrep(),fk:"rebuild",task:"次は<b>売却所の建て直し</b>。「🏗 建設」を選び、「🏗 建てる」→「売却所の建て直し」で好きなマスに建てよう",
   done:(g,me)=>!me.marketLost&&me.grid.some(b=>b&&b.kind==="market")},
  {half:"後半",sec:"キングが瀕死になったら",setup:()=>{tutLate("choose");const me=tutMe();me.sealedTurn=S.game.turn;me.money+=2500;logP(S.game,me,"（チュートリアル）キングが瀕死になり、島が封鎖された想定です")},pop:()=>`<h3>👑 キングが瀕死になったら</h3>
   <ul><li>キングは<b>7回</b>攻撃を当てられると<b>瀕死</b>。一番多く当てた人に<b>10点＋3,000マリー</b>が入る</li>
@@ -2830,7 +2837,7 @@ const TUT=[
    <ul><li><b>誰にも攻められない</b></li><li>資材が<b>上限まで</b>補充され、<b>2,500マリー</b>が支給される</li><li>アクションは<b>建設か奪還</b>だけ選べる</li></ul></li>
   <li>キングへの攻撃回数はリセットされる</li></ul>
   <p>今のあなたの島は<b>封鎖中</b>という想定じゃ。アクションの画面を見てみよう。</p>`,
-  task:"封鎖中は<b>労働と侵略が選べない</b>。建設か奪還のどちらかを選んでみよう",done:(g,me)=>me.ts.stage==="decided"},
+  fk:"sealed",task:"封鎖中は<b>労働と侵略が選べない</b>。建設か奪還のどちらかを選んでみよう",done:(g,me)=>me.ts.stage==="decided"},
  {half:"後半",sec:"後半のまとめ",pop:()=>`<h3>📋 後半でやること</h3>
   <ol><li><b>竜騎士</b>をたくさん作る（Lv3の空賊基地。基地が2つあると速い）</li><li><b>侵略</b>：天翔使いで足場を作り、竜騎士で建物とキングを攻撃。空賊で旗を立てる</li><li><b>奪還</b>：取られたマスと旗を取り返す</li><li><b>修繕・建て直し</b>：壊された建物を直す</li></ol>`},
  {half:"後半",sec:"マスターからのアドバイス",pop:()=>`<h3>🧙 マスターからのアドバイス</h3>
@@ -2858,8 +2865,8 @@ const TUT=[
    ["空賊基地Lv4","<b>竜騎士王</b>が作れる（基地1つにつき1体ずつ）／<b>毎ターン+300マリー</b>／<b>5回</b>当てないと壊れない（Lv3までは3回）"],
    ["生産施設Lv4<br><small>（覚醒した人だけ）</small>","生産は<b>各8個のまま</b>（Lv3と同じ）。そのかわり<b>5回</b>当てないと壊れない"]])}
   <p style="margin-top:8px">今のあなたは、空賊基地をLv4にできる状態じゃ（Lv3の基地Aと、費用分の資材を用意した）。</p>`,
-  task:"「🏗 建設」を選び、「🏗 建てる」→「空賊基地A Lv3→4」で<b>Lv4</b>にしてみよう",done:(g,me)=>bases(me).some(({b})=>b.level>=4)},
- {half:"2ラウンド目",sec:"Lv4の建物",task:"建設フェーズが終わったら、自分の島の<b>基地A（Lv4）を長押し</b>（何もしない場面ならタップ）して、耐久が<b>5回</b>になったのを確かめよう。見たら「次へ」",next:true},
+  fk:"lv4",task:"「🏗 建設」を選び、「🏗 建てる」→「空賊基地A Lv3→4」で<b>Lv4</b>にしてみよう",done:(g,me)=>bases(me).some(({b})=>b.level>=4)},
+ {half:"2ラウンド目",sec:"Lv4の建物",fk:"lv4view",task:"建設フェーズが終わったら、自分の島の<b>基地A（Lv4）を長押し</b>（何もしない場面ならタップ）して、耐久が<b>5回</b>になったのを確かめよう。見たら「次へ」",next:true},
  {half:"2ラウンド目",sec:"竜騎士王を作る",setup:()=>tutLate("gen",{r2:true,lv4:true}),pop:()=>`<h3>🐉 竜騎士王の作り方</h3>
   <ul><li><b>空賊基地Lv4</b>のキャラ生成で作る。資材は<b>石5・神米10・神水10</b>。<b>3ターン後に完成</b></li>
   <li>できた直後は<b>竜騎士とまったく同じ</b>。作っている3ターンの間に、<b>1ターン1回ずつ「強化」</b>して育てる（作り始めたターン・1ターン後・2ターン後の最大3回）</li>
@@ -2867,9 +2874,9 @@ const TUT=[
   ${tutTbl(["強化","資材","効果"],[["<b>咆哮</b>","石7・タク7","<b>攻撃回数+1回</b>（3回積めば4連撃）"],["<b>伸槍</b>","羽根7・雲7","<b>攻撃範囲+3マス</b>（1回目は後ろ、2回目・3回目は前に広がる）"],["<b>神威</b>","神米10・神水10","<b>攻撃した範囲を自分の領土にする</b>（1回だけ）"]])}
   <p style="margin-top:8px"><b>伸槍で広がる範囲</b>（◎＝竜騎士王、▲＝攻撃が当たるマス、上が「前」）</p>
   ${tutTbl(["","マス数","形"],[["初期","5","<span class=\"tutshape\">▲▲▲<br>▲◎▲</span>"],["伸槍1回","8","<span class=\"tutshape\">▲▲▲<br>▲◎▲<br>▲▲▲</span>"],["伸槍2回","11","<span class=\"tutshape\">▲▲▲<br>▲▲▲<br>▲◎▲<br>▲▲▲</span>"],["伸槍3回","14","<span class=\"tutshape\">▲▲▲<br>▲▲▲<br>▲▲▲<br>▲◎▲<br>▲▲▲</span>"]])}`,
-  task:"キャラ生成で、空賊基地Aの<b>竜騎士王</b>を作り始めよう。続けて<b>強化を1回</b>（咆哮・伸槍・神威のどれか）やってみよう",done:(g,me)=>tutKingGen(me)&&tutKingGen(me).upTurn===g.turn},
- {half:"2ラウンド目",sec:"竜騎士王を作る",setup:()=>tutKingTurn(),task:"<b>1ターン後</b>：2回目の強化をしよう（強化は1ターンに1回だけ）",done:(g,me)=>tutKingGen(me)&&tutKingGen(me).upTurn===g.turn},
- {half:"2ラウンド目",sec:"竜騎士王を作る",setup:()=>tutKingTurn(),task:"<b>2ターン後</b>：3回目（最後）の強化をしよう",done:(g,me)=>tutKingGen(me)&&tutKingGen(me).upTurn===g.turn},
+  fk:"kingGen",task:"キャラ生成で、空賊基地Aの<b>竜騎士王</b>を作り始めよう。続けて<b>強化を1回</b>（咆哮・伸槍・神威のどれか）やってみよう",done:(g,me)=>tutKingGen(me)&&tutKingGen(me).upTurn===g.turn},
+ {half:"2ラウンド目",sec:"竜騎士王を作る",setup:()=>tutKingTurn(),fk:"str",task:"<b>1ターン後</b>：2回目の強化をしよう（強化は1ターンに1回だけ）",done:(g,me)=>tutKingGen(me)&&tutKingGen(me).upTurn===g.turn},
+ {half:"2ラウンド目",sec:"竜騎士王を作る",setup:()=>tutKingTurn(),fk:"str",task:"<b>2ターン後</b>：3回目（最後）の強化をしよう",done:(g,me)=>tutKingGen(me)&&tutKingGen(me).upTurn===g.turn},
  {half:"2ラウンド目",sec:"竜騎士王を作る",setup:()=>tutKingTurn(true),pop:()=>{const k=tutMe().chars.find(c=>c.type==="ryuou");return `<h3>🐉 竜騎士王が完成！</h3>
   <p>作り始めてから<b>3ターン後</b>に完成した。</p><p>あなたの竜騎士王：<b>${k?esc(kingLabel(k.up)):"（なし）"}</b></p>
   <p>出撃のしかたは竜騎士と同じ。<b>自分の領土（天翔使いで取る予定のマス）に置き</b>、侵略でも奪還でも使える。出撃したら次のターンは休息じゃ。</p>
@@ -2878,14 +2885,14 @@ const TUT=[
   <p>攻撃は<b>1回ずつ</b>じゃが、範囲は<b>11マス</b>。攻撃したあと、範囲の空いたマスを<b>自分の領土</b>にする。</p>
   ${tutTbl(["","この竜騎士王"],[["攻撃回数","1回"],["範囲","11マス（▲▲▲／▲▲▲／▲◎▲／▲▲▲）"],["神威","攻撃した範囲を領土に（壊した跡地も取れる）"]])}
   <p style="margin-top:8px">天翔使いで足場を作り、その上に竜騎士王を置こう。範囲が広いので、<b>相手の島の真ん中</b>あたりに置くのがよい。</p>`,
-  task:"「⚔ 侵略」→ 編成で<b>竜騎士王と天翔使い</b>を選び、天翔使いの足場の上に竜騎士王を置こう（オレンジ枠が攻撃範囲）",done:(g,me)=>(me.ts.action==="invade"&&me.ts.planDone)||g.turn>S.tut.m.turn},
- {half:"2ラウンド目",sec:"竜騎士王で攻める①伸槍・神威",task:"「練習相手の島」のタブと「記録」で結果を見よう。<b>広い範囲の建物に1回ずつ当たり（建物を長押しすると残りの耐久が見られる）、空いたマスが自分の領土</b>になったはずじゃ。見たら「次へ」",next:true},
+  fk:"kingInv",task:"「⚔ 侵略」→ 編成で<b>竜騎士王と天翔使い</b>を選び、天翔使いの足場の上に竜騎士王を置こう（オレンジ枠が攻撃範囲）",done:(g,me)=>(me.ts.action==="invade"&&me.ts.planDone)||g.turn>S.tut.m.turn},
+ {half:"2ラウンド目",sec:"竜騎士王で攻める①伸槍・神威",fk:"kingRes",task:"「練習相手の島」のタブと「記録」で結果を見よう。<b>広い範囲の建物に1回ずつ当たり（建物を長押しすると残りの耐久が見られる）、空いたマスが自分の領土</b>になったはずじゃ。見たら「次へ」",next:true},
  {half:"2ラウンド目",sec:"竜騎士王で攻める②咆哮",setup:()=>tutLate("choose",{r2:true,lv4:true,kings:[{houkou:3,shinsou:0,kamui:0}]}),pop:()=>`<h3>🐉 竜騎士王②：咆哮3回</h3>
   <p>範囲は初期の<b>5マス</b>のままじゃが、<b>4連撃</b>。範囲のすべてのマスに<b>4回ずつ</b>当たる。</p>
   ${tutTbl(["","この竜騎士王"],[["攻撃回数","<b>4回</b>（範囲のマスごとに）"],["範囲","5マス（▲▲▲／▲◎▲）"],["神威","なし"]])}
   <p style="margin-top:8px">ふつうの建物は3回で壊れるから、<b>範囲に入った建物は1体で全部壊せる</b>。Lv4やランドマーク（5回）も、竜騎士を1体重ねれば壊せるぞ。</p>`,
-  task:"「⚔ 侵略」→ 編成で<b>竜騎士王と天翔使い</b>を選び、建物が<b>前（下の列）と左右</b>に来る足場に竜騎士王を置こう",done:(g,me)=>(me.ts.action==="invade"&&me.ts.planDone)||g.turn>S.tut.m.turn},
- {half:"2ラウンド目",sec:"竜騎士王で攻める②咆哮",task:"「練習相手の島」のタブと「記録」で結果を見よう。<b>狭い範囲の建物がまとめて壊れた</b>はずじゃ。見たら「次へ」",next:true},
+  fk:"kingInv",task:"「⚔ 侵略」→ 編成で<b>竜騎士王と天翔使い</b>を選び、建物が<b>前（下の列）と左右</b>に来る足場に竜騎士王を置こう",done:(g,me)=>(me.ts.action==="invade"&&me.ts.planDone)||g.turn>S.tut.m.turn},
+ {half:"2ラウンド目",sec:"竜騎士王で攻める②咆哮",fk:"kingRes",task:"「練習相手の島」のタブと「記録」で結果を見よう。<b>狭い範囲の建物がまとめて壊れた</b>はずじゃ。見たら「次へ」",next:true},
  {half:"2ラウンド目",sec:"竜騎士王で攻める②咆哮",pop:()=>`<h3>⚖ 強化のしかたで、役割が変わる</h3>
   ${tutTbl(["","①伸槍2・神威1","②咆哮3"],[["得意なこと","<b>広く当てて、領土を奪う</b>","<b>狭い範囲を確実に壊す</b>"],["1体でできること","建物は壊しにくい（1回ずつ）。竜騎士と重ねると、広い範囲をまとめて壊せる","範囲の建物を1体で壊す（得点と略奪品）"],["向いている相手","建物が散らばった島・領土点を削りたいとき","建物が固まった島・Lv4やランドマークを狙うとき"]])}
   <p style="margin-top:8px">ほかにも、咆哮2・伸槍1（3連撃×8マス）のように混ぜることもできる。<b>相手の島の形を見て</b>強化を選ぶのじゃ。相手の竜騎士王の強化も作っている間から見えるから、守りの参考にもなる。</p>`},
@@ -3044,6 +3051,97 @@ function tutBind(){
   const n=$("#tutnext");if(n)n.onclick=()=>tutNext();
   const q=$("#tutquit");if(q)q.onclick=()=>{if(confirm("チュートリアルをやめて、タイトルに戻りますか？"))tutQuit()};
 }
+/* チュートリアル：押してほしいボタンの決まり（上から順に、画面にあって押せる最初のものを強調する） */
+const tB=id=>`.board:has(.cell[data-isl="${id}"])`;
+const tQ=()=>S.ui.squad||{sel:{},kings:[]},tP=()=>S.ui.plan||{units:[]};
+const tCnt=(t)=>tP().units.filter(u=>u.type===t).length;
+const TF={
+ king:[{sel:tB("P1"),label:"光っているマス（7列目か8列目）"}],
+ move:[{sel:tB("P1"),label:"光っているマス"}],
+ labor:[{sel:'[data-act="labor"]',label:"⚒ 労働"}],
+ buildAct:[{sel:'[data-act="build"]',label:"🏗 建設"}],
+ row1:[{sel:'[data-w="base"]',label:"空賊基地"},{sel:'.cell[data-isl="P1"][data-r="0"][data-c="3"]',when:()=>S.ui.mode,label:"1列目の真ん中（1-D）"},{sel:"#bbuildm",label:"🏗 建てる"}],
+ base:[{sel:'[data-w="base"]',label:"空賊基地"},{sel:tB("P1"),when:()=>S.ui.mode,label:"光っているマス"},{sel:"#bbuildm",label:"🏗 建てる"}],
+ genRyu:[{sel:'[data-gen$="|ryukishi"]',label:"竜騎士"}],
+ invade:[{sel:'[data-act="invade"]',label:"⚔ 侵略"},{sel:'[data-sqt="P2"]:not(.on)',label:"練習相手の島"},
+  {sel:'[data-sq="A|tenshou|1"]',when:()=>(tQ().sel["A|tenshou"]||0)<2,label:"天翔使いの「＋」（2体）"},
+  {sel:'[data-sq="A|ryukishi|1"]',when:()=>(tQ().sel["A|ryukishi"]||0)<3,label:"竜騎士の「＋」（3体）"},
+  {sel:"#bsquad",label:"編成を確定"},{sel:"#bplan",label:"侵略を確定"},
+  {sel:tB("P2"),when:()=>tP().pick,label:"光っているマス"},
+  {sel:'[data-pick$="|tenshou"]',label:"天翔使い（先に足場を作る）"},{sel:"[data-pick]",label:"竜騎士"}],
+ invRes:[{sel:'[data-tab="P2"]:not(.on)',label:"練習相手の島"},{sel:"#tutnext",label:"次へ"}],
+ retake:[{sel:'[data-act="retake"]',label:"🛡 奪還"},
+  {sel:"#bplan",when:()=>tCnt("kuzoku")>=1&&tCnt("tenshou")>=2,label:"奪還を確定"},
+  {sel:tB("P1"),when:()=>tP().pick,label:"光っているマス"},
+  {sel:'[data-pick$="|kuzoku"]',label:"空賊（旗を抜く）"},{sel:'[data-pick$="|tenshou"]',label:"天翔使い（取られたマスを取り返す）"}],
+ retRes:[{sel:"#tutnext",label:"次へ"}],
+ repair:[{sel:"[data-rep]",label:"🔧 修繕する"},{sel:"#brepdone",label:"これで終える"}],
+ rebuild:[{sel:'[data-act="build"]',label:"🏗 建設"},{sel:'[data-w="market"]',label:"売却所の建て直し"},{sel:tB("P1"),when:()=>S.ui.mode,label:"光っているマス"},{sel:"#bbuildm",label:"🏗 建てる"}],
+ sealed:[{sel:'[data-act="build"],[data-act="retake"]',label:"🏗 建設 か 🛡 奪還"}],
+ lv4:[{sel:'[data-act="build"]',label:"🏗 建設"},{sel:"[data-up]",label:"空賊基地A Lv3→4"},{sel:"#bbuildm",label:"🏗 建てる"}],
+ lv4view:[{sel:"#bbdone",label:"建設を終える"},{sel:"#tutnext",label:"次へ"}],
+ kingGen:[{sel:'[data-gen$="|ryuou"]',label:"竜騎士王"},{sel:"[data-str]",label:"咆哮・伸槍・神威のどれか"}],
+ str:[{sel:"[data-str]",label:"咆哮・伸槍・神威のどれか"}],
+ kingInv:[{sel:'[data-act="invade"]',label:"⚔ 侵略"},{sel:'[data-sqt="P2"]:not(.on)',label:"練習相手の島"},
+  {sel:'[data-sq="A|tenshou|1"]',when:()=>(tQ().sel["A|tenshou"]||0)<2,label:"天翔使いの「＋」（2体）"},
+  {sel:"[data-sqk]:not(.on)",label:"竜騎士王の「出さない」→「出す」"},
+  {sel:"#bsquad",label:"編成を確定"},{sel:"#bplan",label:"侵略を確定"},
+  {sel:tB("P2"),when:()=>tP().pick,label:"光っているマス"},
+  {sel:'[data-pick$="|tenshou"]',label:"天翔使い（先に足場を作る）"},{sel:'[data-pick^="ryuou:"]',label:"竜騎士王"}],
+ kingRes:[{sel:'[data-tab="P2"]:not(.on)',label:"練習相手の島"},{sel:"#tutnext",label:"次へ"}],
+};
+/* 結果を見るだけの手順は、ほかのボタンも押せる（強調だけ） */
+const TF_FREE=new Set(["invRes","retRes","lv4view","kingRes"]);
+/* どの場面でも押してよいボタン（安全のため） */
+const TUT_SAFE='#bundo,#bcancel,#bplanclr,#bunsquad,#bunplan,#dclose,[data-tab],#bcost,#bscore,#bset,#bruletog,.qrfab,#tutagain,#tutmenu,#tutquit,#tutnext';
+function tutVisible(el){if(el.disabled)return false;const d=el.closest("dialog");if(d)return d.open;return !!(el.offsetParent||el.getClientRects().length)}
+function tutResolve(){
+  const st=tutStep();S.tut.focusEls=[];S.tut.focusLabel="";S.tut.focusKey="";
+  if(!st||!st.fk||S.tut.popOpen||!S.tut.entered)return;
+  if(st.task&&st.pop&&!S.tut.popDone)return;
+  const g=S.game,me=tutMe();if(!g||!me)return;
+  const rules=TF[st.fk]||[];
+  for(let n=0;n<rules.length;n++){const r=rules[n];if(r.when&&!r.when(g,me))continue;
+    const els=[...document.querySelectorAll(r.sel)].filter(tutVisible);
+    if(els.length){S.tut.focusEls=els;S.tut.focusLabel=r.label;S.tut.focusKey=S.tut.k+"|"+n+"|"+(els[0].closest("dialog")?"d":"p");return}}
+}
+function tutApplyFocus(){
+  if(!S.tut){document.querySelector("#tutspot")?.remove();document.querySelectorAll(".tutglow").forEach(e=>e.classList.remove("tutglow"));document.querySelectorAll("dialog.tutdim").forEach(d=>d.classList.remove("tutdim"));return}
+  tutResolve();const els=S.tut.focusEls||[];
+  document.querySelectorAll(".tutglow").forEach(e=>{if(!els.includes(e))e.classList.remove("tutglow")});
+  els.forEach(e=>e.classList.add("tutglow"));
+  document.querySelectorAll("dialog").forEach(d=>d.classList.toggle("tutdim",d.open&&els.some(e=>d.contains(e))));
+  /* 画面を暗くして、押してほしいところだけ明るくする */
+  let ov=$("#tutspot");if(!ov){ov=document.createElement("div");ov.id="tutspot";document.body.appendChild(ov)}
+  const dlgOpen=[...document.querySelectorAll("dialog")].some(d=>d.open);
+  const pe=els.filter(e=>!e.closest("dialog"));
+  if(!pe.length||dlgOpen){if(ov.dataset.sig!==""){ov.innerHTML="";ov.dataset.sig=""}}
+  else{
+    const holes=pe.map(e=>e.getBoundingClientRect());const coach=document.querySelector(".tutcoach.ingame");
+    const all=holes.concat(coach?[coach.getBoundingClientRect()]:[]);
+    const sig=all.map(r=>[r.left,r.top,r.width,r.height].map(Math.round).join(",")).join(";")+"|"+innerWidth+"x"+innerHeight;
+    if(ov.dataset.sig!==sig){ov.dataset.sig=sig;const P=6;
+      ov.innerHTML=`<svg width="100%" height="100%"><defs><mask id="tutmask"><rect width="100%" height="100%" fill="#fff"/>${all.map(r=>`<rect x="${r.left-P}" y="${r.top-P}" width="${r.width+2*P}" height="${r.height+2*P}" rx="10" fill="#000"/>`).join("")}</mask></defs>
+      <rect width="100%" height="100%" fill="rgba(0,0,0,.58)" mask="url(#tutmask)"/>${holes.map(r=>`<rect class="tutring" x="${r.left-P}" y="${r.top-P}" width="${r.width+2*P}" height="${r.height+2*P}" rx="10"/>`).join("")}</svg>`}
+  }
+  /* 押してほしいところが変わったら、そこまで画面を動かす */
+  if(S.tut.focusKey&&S.tut.focusKey!==S.tut.scrolledKey){S.tut.scrolledKey=S.tut.focusKey;const e=els[0];
+    if(e&&e.closest("dialog")){try{e.scrollIntoView({block:"nearest"})}catch(x){}}
+    else if(e){const r=e.getBoundingClientRect();const coach=document.querySelector(".tutcoach.ingame");const top=coach?coach.getBoundingClientRect().bottom:0;
+      if(r.top<top+8||r.bottom>innerHeight-8){const want=r.height>innerHeight-top-40?top+8:top+(innerHeight-top-r.height)/2;window.scrollBy({top:r.top-want,behavior:"smooth"})}}}
+}
+setInterval(()=>{try{tutApplyFocus()}catch(e){}},150);
+{let raf=0;const upd=()=>{if(raf||!S.tut)return;raf=requestAnimationFrame(()=>{raf=0;try{tutApplyFocus()}catch(e){}})};addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd)}
+/* 違うボタンを押したら止めて、押すべきボタンを教える */
+document.addEventListener("click",e=>{
+  if(!S.tut||S.tut.popOpen)return;const st=tutStep();if(!st||!st.fk||TF_FREE.has(st.fk))return;
+  tutResolve();const els=S.tut.focusEls||[];if(!els.length)return;
+  const t=e.target;if(!t.closest)return;const ia=t.closest("button,.cell,input,select,a,label");if(!ia)return;
+  if(els.some(x=>x.contains(t)))return;
+  if(ia.closest(".tutcoach,.tutpop")||ia.matches(TUT_SAFE))return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  toast(`今回はそのボタンではない。「${S.tut.focusLabel}」を押すのだ`);
+},true);
 /* ゲームを始める前に、チュートリアルをするか聞く */
 function askTutorial(go){
   let skip=false;try{skip=!!localStorage.getItem(TUT_NOASK_KEY)}catch(e){}
