@@ -52,7 +52,8 @@ input,select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid va
 .cloud{aspect-ratio:1;max-width:440px;margin:8px auto;border-radius:12px;background:repeating-linear-gradient(45deg,var(--line),var(--line) 10px,var(--bg) 10px,var(--bg) 20px);display:flex;align-items:center;justify-content:center;color:var(--sub)}
 table{border-collapse:collapse;width:100%;font-size:13px}
 .result-t{min-width:600px}
-th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left}
+td+td,th+th{border-left:1px solid var(--line)}
 td.n,th.n{text-align:right}
 .menu button{width:100%;text-align:left;margin:3px 0;display:flex;justify-content:space-between;gap:8px}
 .menu button span.c{color:var(--sub);font-size:12px}
@@ -118,6 +119,10 @@ button.mini{min-height:30px;padding:3px 8px;font-size:12px}
 dialog.rules{width:760px;max-width:96vw;height:90vh;height:calc(100dvh - 24px);padding:0}
 .rules .rhead{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;align-items:center;z-index:1}
 .rules .rbody{padding:4px 16px 24px;font-size:14px;line-height:1.7}
+.rules .rtoc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0;display:flex;flex-direction:column;gap:2px}
+.rules .rtoc button{text-align:left;background:none;border:none;padding:4px 6px;font-size:14px;color:var(--accent,inherit);cursor:pointer;border-radius:6px}
+.rules .rtoc button:hover{background:var(--line)}
+.rules .rtoc button.sub2{padding-left:22px;font-size:13px;opacity:.85}
 .rules .rbody h1{font-size:20px}.rules .rbody h2{font-size:17px;margin-top:22px;border-bottom:1px solid var(--line);padding-bottom:4px}.rules .rbody h3{font-size:15px;margin-top:16px}
 .rules .rbody table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13px;display:block;overflow-x:auto}
 .rules .rbody th,.rules .rbody td{border:1px solid var(--line);padding:4px 6px;vertical-align:top}
@@ -144,7 +149,7 @@ dialog.tutdim button:not(.tutglow):not(#dclose){opacity:.35}
 /* 早見表ボタン・マスの情報 */
 .qref{position:fixed;right:12px;bottom:14px;z-index:40;border-radius:999px;padding:10px 14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);background:var(--accent);color:var(--accent-ink);border:none}
 .infotbl{width:100%;border-collapse:collapse;margin:6px 0;font-size:14px}
-.infotbl td,.infotbl th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
+.infotbl td,.infotbl th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
 .infotbl th{white-space:nowrap;color:var(--sub);font-weight:600}
 .cinfo h3{margin:0 0 4px;font-size:17px}
 .bigline{font-size:18px;font-weight:700;margin:6px 0}
@@ -172,7 +177,7 @@ dialog.tutdim button:not(.tutglow):not(#dclose){opacity:.35}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.4.9（2026/12/13版：オンラインで、別の端末・ブラウザからでも前と同じ名前なら途中から入り直せるように／v1.4.8：CPUが、大物（空賊基地Lv3・ランドマーク）や建設に使う資材を、あふれそうでも売らないように（売ってしまい、Lv3に上げられずに労働を続けることがあった）／v1.4.7：奪還では休息中のキャラも出せる／v1.4.6：20ターン目までに完成しないキャラ（竜騎士は20ターン目、竜騎士王は18ターン目以降）は作れない／v1.4.5：空賊は1マスに1体だけ置ける（旗は1マスに1本）／v1.4.4：最初の生産施設が、前のターンの施設より後ろの列に並ばないように／v1.4.3：チュートリアルの攻撃範囲の図を侵略の向き（下が前）に／v1.4.2：チュートリアルの強調がスマホでずれる不具合を修正／v1.4.1：チュートリアルで押すボタンを強調（ほかは暗く）・違うボタンは止めて案内・操作する場所まで自動で画面を動かす／v1.4.0：2ラウンド目のチュートリアルを追加（覚醒とLv4の違い・Lv4の建物・竜騎士王の作り方と強化・2パターンの竜騎士王で攻撃。タイトル・目次・中間発表から）／v1.3.2：チュートリアルの奪還を「取られた4マス」に・侵略の説明を「竜騎士を同じマスに重ねる」に／v1.3.1：チュートリアルをターンなしのセクション形式に（前半・後半でやることを、ルールごとに練習。目次つき）／v1.3.0：チュートリアルを追加・封鎖のターンは建設か奪還を選べる・侵略で光っていないマスに竜騎士を置けない／v1.2.2：CPUが建物を散らして建てる・攻められても竜騎士を作り続ける・奪還しすぎない／スマホでダイアログ下のボタンが押せない不具合を修正／CPUがランドマーク・空賊基地Lv3を確実に目指す・マスを長押しで耐久・得点・修繕を確認／得点の早見表／耐久はカウントダウン／2ラウンド目のお知らせ／天翔使いの2マス目は建物があってもOK／CPUを強化・労働でルーレットの演出・CPU対戦（普通・強い）を追加・侵略の編成画面で取りやめられる・侵略できる島がないときは侵略を選べない・部屋を作った人は前のフェーズに戻せる（テスト用）・空賊基地Lv4は1ラウンド目の順位で11〜14ターン目から・2人でも覚醒・行動の記録（リプレイ）を保存・同数で最多なら後から当てた人に得点・設定からルールブックが見られる・キングのいるマスにも建設可・同盟を廃止して覚醒だけに・Lv4の解放（2R14ターン目から）・フェーズの制限時間（設定で変更）・他の人の基地とキャラが見える・竜騎士王の攻撃回数を表示・奪還でキャラがいなくても終えられるよう修正・同盟・覚醒後に「建てる」が押せないことがある不具合を修正・編成後に狼煙の塔や基地が壊されても配置できるよう修正・直接つながらないときは中継サーバー経由でつなぐ・視察フェーズ以降に子の端末が止まる不具合を修正・参加し直すときに止まらないよう改善・建物の位置ボーナス（中央ほど高得点）・同じ島への侵略順は得点→マリー→抽選・キングが建物に止まるとボーナス・直前のマスに戻れない・1列目はA・B・G・Hだけ建設可・通信が止まったときの復帰・タイトル画像を背景に・得点一覧ボタン・労働は誰でも500マリー×目・天翔使いの選択制限・ターン終わりの修繕確認・売却所は建設で建て直し）";
+const VERSION = "v1.5.0（2026/12/14版：覚醒の−10点をなくした／所持金が1,500マリーより少ないと建設を選べない／早見表にコスト表と今の得点をまとめた／ルールブックに目次／チュートリアルに「前の説明」・光るマスだけ明るく・表に縦線／v1.4.9：オンラインで、別の端末・ブラウザからでも前と同じ名前なら途中から入り直せるように／v1.4.8：CPUが、大物（空賊基地Lv3・ランドマーク）や建設に使う資材を、あふれそうでも売らないように（売ってしまい、Lv3に上げられずに労働を続けることがあった）／v1.4.7：奪還では休息中のキャラも出せる／v1.4.6：20ターン目までに完成しないキャラ（竜騎士は20ターン目、竜騎士王は18ターン目以降）は作れない／v1.4.5：空賊は1マスに1体だけ置ける（旗は1マスに1本）／v1.4.4：最初の生産施設が、前のターンの施設より後ろの列に並ばないように／v1.4.3：チュートリアルの攻撃範囲の図を侵略の向き（下が前）に／v1.4.2：チュートリアルの強調がスマホでずれる不具合を修正／v1.4.1：チュートリアルで押すボタンを強調（ほかは暗く）・違うボタンは止めて案内・操作する場所まで自動で画面を動かす／v1.4.0：2ラウンド目のチュートリアルを追加（覚醒とLv4の違い・Lv4の建物・竜騎士王の作り方と強化・2パターンの竜騎士王で攻撃。タイトル・目次・中間発表から）／v1.3.2：チュートリアルの奪還を「取られた4マス」に・侵略の説明を「竜騎士を同じマスに重ねる」に／v1.3.1：チュートリアルをターンなしのセクション形式に（前半・後半でやることを、ルールごとに練習。目次つき）／v1.3.0：チュートリアルを追加・封鎖のターンは建設か奪還を選べる・侵略で光っていないマスに竜騎士を置けない／v1.2.2：CPUが建物を散らして建てる・攻められても竜騎士を作り続ける・奪還しすぎない／スマホでダイアログ下のボタンが押せない不具合を修正／CPUがランドマーク・空賊基地Lv3を確実に目指す・マスを長押しで耐久・得点・修繕を確認／得点の早見表／耐久はカウントダウン／2ラウンド目のお知らせ／天翔使いの2マス目は建物があってもOK／CPUを強化・労働でルーレットの演出・CPU対戦（普通・強い）を追加・侵略の編成画面で取りやめられる・侵略できる島がないときは侵略を選べない・部屋を作った人は前のフェーズに戻せる（テスト用）・空賊基地Lv4は1ラウンド目の順位で11〜14ターン目から・2人でも覚醒・行動の記録（リプレイ）を保存・同数で最多なら後から当てた人に得点・設定からルールブックが見られる・キングのいるマスにも建設可・同盟を廃止して覚醒だけに・Lv4の解放（2R14ターン目から）・フェーズの制限時間（設定で変更）・他の人の基地とキャラが見える・竜騎士王の攻撃回数を表示・奪還でキャラがいなくても終えられるよう修正・同盟・覚醒後に「建てる」が押せないことがある不具合を修正・編成後に狼煙の塔や基地が壊されても配置できるよう修正・直接つながらないときは中継サーバー経由でつなぐ・視察フェーズ以降に子の端末が止まる不具合を修正・参加し直すときに止まらないよう改善・建物の位置ボーナス（中央ほど高得点）・同じ島への侵略順は得点→マリー→抽選・キングが建物に止まるとボーナス・直前のマスに戻れない・1列目はA・B・G・Hだけ建設可・通信が止まったときの復帰・タイトル画像を背景に・得点一覧ボタン・労働は誰でも500マリー×目・天翔使いの選択制限・ターン終わりの修繕確認・売却所は建設で建て直し）";
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -218,6 +223,8 @@ const REPAIR = {
   landmark:{name:"ランドマークの修繕",money:1000,res:{ishi:3,taku:3,hane:3,kumo:3,kome:3,mizu:3},eff:"2ターン後に復旧"},
 };
 const MARKET_REBUILD = {name:"売却所の建て直し",money:1500,res:{hane:10,kumo:10},eff:"壊されたときだけ。建設アクションで、自分の領土の好きなマスに建てる（1島に1つまで）"};
+/* 建設でいちばん安いものの値段（これより少ないと建設アクションを選べない） */
+const MIN_BUILD_MONEY = Math.min(...Object.values(BUILD).map(b=>b.money),BASE_UP[2].money,MARKET_REBUILD.money,...LANDMARKS.map(l=>l.money));
 const TOTAL_TURNS = 20, INSPECT_AFTER = 10;
 
 /* ================= ユーティリティ ================= */
@@ -345,7 +352,7 @@ function applyBoost(g,p,kind){
     if(b.kind==="base")b.level=Math.min(4,b.level+1);
   });
   refreshLv4(p,t);
-  logP(g,p,kind==="awaken"?"覚醒！ 生産施設と空賊基地のレベルが1段上がりました（上限Lv4・得点−10点）":`${P_OF(g,p.allyWith).name}と同盟を結びました。生産施設と空賊基地のレベルが1段上がりました（上限Lv4・得点−10点・お互いに侵略できない）`);
+  logP(g,p,kind==="awaken"?"覚醒！ 生産施設と空賊基地のレベルが1段上がりました（上限Lv4）":`${P_OF(g,p.allyWith).name}と同盟を結びました。生産施設と空賊基地のレベルが1段上がりました（上限Lv4・得点−10点・お互いに侵略できない）`);
 }
 function formAlly(g,a,b){const A=P_OF(g,a),B=P_OF(g,b);A.allyWith=b;B.allyWith=a;applyBoost(g,A,"ally");applyBoost(g,B,"ally");
   g.players.forEach(p=>{if(p.id!==a&&p.id!==b)logP(g,p,`${A.name}と${B.name}が同盟を結びました`)});logG(g,`同盟：${A.name}×${B.name}`)}
@@ -537,6 +544,7 @@ function afterMoveStage(p){return bases(p).some(({b})=>alive(b))?"gen":"choose"}
 function actionBlocked(g,p,act){
   const sealed=p&&p.sealedTurn===g.turn;
   if(sealed&&act!=="build"&&act!=="retake")return "封鎖中のターンは建設か奪還だけです";
+  if(act==="build"&&!sealed&&p&&p.money<MIN_BUILD_MONEY)return `建設は${yen(MIN_BUILD_MONEY)}以上あるときだけ`;
   if(act==="invade"||act==="retake"){
     if(g.turn<=INSPECT_AFTER)return "侵略と奪還は11ターン目からです";
     if(p){
@@ -1031,7 +1039,7 @@ function score(g,p){
   const buildings=lm*5+others*2+posBonus;
   const destroy=p.pts.destroyB*3+p.pts.destroyL*5+p.pts.kills*10;
   const money=Math.floor(p.money/1000);
-  const ally=p.boosted?-10:0;
+  const ally=0; /* 覚醒の減点は v1.5.0 でなくした */
   return {territory,own,away,flags,flagPts,lm,others,posBonus,buildings,destroy,money,ally,total:territory+flagPts+buildings+destroy+money+ally};
 }
 /* 記録（g.replay）から、同じゲームをもう一度最初から再生する。Unity版との答え合わせ・不具合の再現用 */
@@ -1475,12 +1483,21 @@ function mdToHtml(md){
 }
 async function openRules(kind){
   const d=$("#rulesdlg");const [title,file]=RULE_FILES[kind];
-  d.innerHTML=`<div class="rhead"><b class="grow">📖 ${esc(title)}</b><button id="rswap">${kind==="easy"?"ルールブックへ":"かんたんルールブックへ"}</button><button id="rclose">閉じる</button></div><div class="rbody" id="rbody"><p class="sub">読み込んでいます…</p></div>`;
+  d.innerHTML=`<div class="rhead"><b class="grow">📖 ${esc(title)}</b><button id="rtoc">目次</button><button id="rswap">${kind==="easy"?"ルールブックへ":"かんたんルールブックへ"}</button><button id="rclose">閉じる</button></div><div class="rbody" id="rbody"><p class="sub">読み込んでいます…</p></div>`;
   if(!d.open)d.showModal();
   $("#rclose").onclick=()=>d.close();$("#rswap").onclick=()=>openRules(kind==="easy"?"full":"easy");
   try{
     if(!ruleCache[kind]){const r=await fetch(file+"?v="+encodeURIComponent(VERSION.slice(0,8)));if(!r.ok)throw new Error(r.status);ruleCache[kind]=mdToHtml(await r.text())}
     $("#rbody").innerHTML=ruleCache[kind];$("#rbody").scrollTop=0;d.scrollTop=0;
+    /* 目次：見出しを押すと、その場所まで動く。ヘッダーの「目次」で目次に戻る */
+    const hs=[...$("#rbody").querySelectorAll("h2,h3")];
+    hs.forEach((h,k)=>h.id="rsec"+k);
+    const toc=document.createElement("nav");toc.className="rtoc";toc.id="rtocbox";
+    toc.innerHTML=`<b>目次</b>`+hs.map((h,k)=>`<button data-rsec="${k}" class="${h.tagName==="H3"?"sub2":""}">${esc(h.textContent)}</button>`).join("");
+    const first=$("#rbody").querySelector("h2");if(first)first.before(toc);else $("#rbody").prepend(toc);
+    const go=el=>{if(!el)return;const head=d.querySelector(".rhead");const y=el.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop-(head?head.offsetHeight:0)-6;d.scrollTo({top:y,behavior:"smooth"})};
+    toc.querySelectorAll("[data-rsec]").forEach(b=>b.onclick=()=>go($("#rsec"+b.dataset.rsec)));
+    $("#rtoc").onclick=()=>go(toc);
   }catch(e){$("#rbody").innerHTML=`<p>ルールブックを読み込めませんでした（${esc(String(e.message||e))}）。通信状態を確認して、もう一度開いてください。</p>`}
 }
 function openSettings(){
@@ -2176,7 +2193,7 @@ function render(){
   const v=S.view;if(!v){renderTitle();return}
   document.body.classList.remove("titlebg");
   const app=$("#app");
-  let h=`<div class="row"><h1 class="grow">SkyPirates</h1>${v.phase!=="lobby"?`<button id="bcost">📖 コスト表</button><button id="bscore" ${v.scores?"":"disabled title='視察フェーズから見られます'"}>🏆 得点${v.scores?"":"🔒"}</button>`:""}<button id="bset" title="設定">⚙</button><span class="sub">${S.mode==="local"?"1台モード":"部屋 "+esc(S.code)}</span></div>`;
+  let h=`<div class="row"><h1 class="grow">SkyPirates</h1><button id="bset" title="設定">⚙</button><span class="sub">${S.mode==="local"?"1台モード":"部屋 "+esc(S.code)}</span></div>`;
   S.timerEnd=v.timer?Date.now()+v.timer.left*1000:null;
   if(v.timer)h+=`<div class="timerbar"><span id="timerbadge" class="${v.timer.left<=10?"warn":""}">⏱ 残り${v.timer.left}秒</span><small class="sub">このフェーズの制限時間 ${v.timer.sec}秒（時間切れで自動で進みます）</small></div>`;
   if(S.mode==="local"&&!S.tut){
@@ -2508,13 +2525,14 @@ function renderInspect(v){
   h+=`<div class="panel">${me.inspectDone?"視察終了済み。他の人を待っています。":`<button class="primary" id="binsp">視察終了</button>`}</div>`;
   return h;
 }
+function awkMark(v,id){const p=(v.players||[]).find(x=>x.id===id);return p&&p.boosted?"⚡":""}
 function renderResult(v){
   const all=[{id:v.me.id,name:v.me.name+"（あなた）",s:v.me.score},...v.others.map(o=>({id:o.id,name:o.name,s:o.score}))];
   const mid=v.rounds===2&&v.round===1;const fin2=v.rounds===2&&v.round===2;
   const tot=r=>fin2?(v.r1[r.id]?v.r1[r.id].total:0)+r.s.total:r.s.total;
   const rows=[...all].sort((a,b)=>tot(b)-tot(a));
-  let h=`<div class="panel"><h2 style="margin-top:0">${mid?"1ラウンド目終了（中間発表）":fin2?"最終結果（2ラウンド合計）":"ラウンド終了"}</h2><div style="overflow-x:auto"><table class="result-t"><tr><th>順位</th><th>名前</th>${fin2?`<th class="n">合計</th><th class="n">1R</th>`:""}<th class="n">${fin2?"2R":"合計"}</th><th class="n">領土</th><th class="n">旗</th><th class="n">建設物</th><th class="n">破壊・瀕死</th><th class="n">所持金</th><th class="n">同盟</th></tr>
-  ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td>${fin2?`<td class="n"><b>${tot(r)}</b></td><td class="n">${v.r1[r.id]?v.r1[r.id].total:"-"}</td>`:""}<td class="n"><b>${r.s.total}</b></td><td class="n">${r.s.territory}</td><td class="n">${r.s.flagPts}</td><td class="n">${r.s.buildings}</td><td class="n">${r.s.destroy}</td><td class="n">${r.s.money}</td><td class="n">${r.s.ally||0}</td></tr>`).join("")}</table></div>`;
+  let h=`<div class="panel"><h2 style="margin-top:0">${mid?"1ラウンド目終了（中間発表）":fin2?"最終結果（2ラウンド合計）":"ラウンド終了"}</h2><div style="overflow-x:auto"><table class="result-t"><tr><th>順位</th><th>名前</th>${fin2?`<th class="n">合計</th><th class="n">1R</th>`:""}<th class="n">${fin2?"2R":"合計"}</th><th class="n">領土</th><th class="n">旗</th><th class="n">建設物</th><th class="n">破壊・瀕死</th><th class="n">所持金</th><th class="n">覚醒</th></tr>
+  ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td>${fin2?`<td class="n"><b>${tot(r)}</b></td><td class="n">${v.r1[r.id]?v.r1[r.id].total:"-"}</td>`:""}<td class="n"><b>${r.s.total}</b></td><td class="n">${r.s.territory}</td><td class="n">${r.s.flagPts}</td><td class="n">${r.s.buildings}</td><td class="n">${r.s.destroy}</td><td class="n">${r.s.money}</td><td class="n">${awkMark(v,r.id)}</td></tr>`).join("")}</table></div>`;
   if(mid){const L=v.lv4Preview;
     h+=`<div class="hint"><b>2ラウンド目に空賊基地をLv4にできるターン</b>（竜騎士王が作れる）<br>${L?L.rows.map(x=>`${esc(x.name)}：${x.awaken?"<b>11ターン目に覚醒</b>":`<b>${x.turn}ターン目</b>から`}`).join("　／　"):""}<br><span class="sub">最高得点から30点以上離れた人のうち、下位の人が覚醒（2〜4人は1人・5〜6人は2人まで）。覚醒しなかった人は、1位14・2位13・3位以下12ターン目から。覚醒する人がいなければ全員11ターン目から。同点のときは順位決定のルール（最後は抽選）で決まります</span></div>`;
     h+=`<div class="row" style="margin:6px 0"><button id="btut2">🧙 2ラウンド目のチュートリアル（覚醒・Lv4・竜騎士王）</button></div>`;
@@ -2616,16 +2634,25 @@ function openSell(){
 /* 全プレイヤーの現在の得点（各ラウンドの視察フェーズから見られる。10ターン目までは見られない） */
 function openScores(){
   const v=S.view;const d=$("#dlg");
-  if(!v.scores){toast("得点は、各ラウンドの視察フェーズ（10ターン目の後）から見られます");return}
+  if(!v.scores){toast("得点は、各ラウンドの視察フェーズ（10ターン目の後）から見られます");return openQuickRef()}
   const r2=v.round===2&&v.r1;
   const rows=v.scores.map(s=>({...s,sum:(r2&&v.r1[s.id]?v.r1[s.id].total:0)+s.total})).sort((a,b)=>(r2?b.sum-a.sum:b.total-a.total));
-  d.innerHTML=`<b>現在の得点（${v.round}ラウンド目・${v.phase==="inspect"?"視察フェーズ":v.turn+"ターン目"}）</b>
+  d.innerHTML=`${refTabsHTML("score")}<b>現在の得点（${v.round}ラウンド目・${v.phase==="inspect"?"視察フェーズ":v.turn+"ターン目"}）</b>
   <div class="sub">今の盤面で計算した得点です（ゲーム終了時の得点とは変わります）。</div>
   <div style="overflow-x:auto"><table class="result-t"><tr><th>順位</th><th>名前</th>${r2?"<th>合計</th><th>1R</th>":""}<th>${r2?"2R":"得点"}</th><th>領土</th><th>旗</th><th>建設物</th><th>破壊・瀕死</th><th>所持金</th><th>覚醒</th></tr>
-  ${rows.map((r,i)=>`<tr${r.id===(v.me&&v.me.id)?' style="font-weight:bold"':""}><td>${i+1}</td><td>${esc(r.name)}</td>${r2?`<td class="n"><b>${r.sum}</b></td><td class="n">${v.r1[r.id]?v.r1[r.id].total:"-"}</td>`:""}<td class="n"><b>${r.total}</b></td><td class="n">${r.territory}</td><td class="n">${r.flagPts}</td><td class="n">${r.buildings}</td><td class="n">${r.destroy}</td><td class="n">${r.money}</td><td class="n">${r.ally||0}</td></tr>`).join("")}</table></div>
-  <div class="row" style="margin-top:8px"><button id="dclose">閉じる</button></div>`;
-  d.showModal();$("#dclose").onclick=()=>d.close();
+  ${rows.map((r,i)=>`<tr${r.id===(v.me&&v.me.id)?' style="font-weight:bold"':""}><td>${i+1}</td><td>${esc(r.name)}</td>${r2?`<td class="n"><b>${r.sum}</b></td><td class="n">${v.r1[r.id]?v.r1[r.id].total:"-"}</td>`:""}<td class="n"><b>${r.total}</b></td><td class="n">${r.territory}</td><td class="n">${r.flagPts}</td><td class="n">${r.buildings}</td><td class="n">${r.destroy}</td><td class="n">${r.money}</td><td class="n">${awkMark(v,r.id)}</td></tr>`).join("")}</table></div>`;
+  if(!d.open)d.showModal();bindRefTabs();
 }
+/* 早見表：得点と略奪品／コスト（施設・キャラ）／今の得点 を1つの画面にまとめる（右下の「📖 早見表」から） */
+function refTabsHTML(cur){const v=S.view;const sc=!!(v&&v.scores);
+  const t=(k,n,dis)=>`<button data-rt="${k}" class="${cur===k?"on primary":""}" ${dis?"disabled title='視察フェーズ（10ターン目の後）から見られます'":""}>${n}</button>`;
+  return `<div class="row"><b class="grow">📖 早見表</b><button id="dclose">閉じる</button></div>
+  <div class="tabs" style="margin:8px 0;flex-wrap:wrap">${t("pts","💰 得点と略奪品")}${t("fac","🏗 コスト：施設")}${t("char","🗡 コスト：キャラ")}${t("score",`🏆 今の得点${sc?"":"🔒"}`,!sc)}</div>`}
+function bindRefTabs(){const d=$("#dlg");
+  d.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>openRef(b.dataset.rt));
+  $("#dclose").onclick=()=>d.close()}
+function openRef(tab){tab=tab||S.refTab||"pts";if(tab==="score"&&!(S.view&&S.view.scores))tab="pts";S.refTab=tab;
+  if(tab==="fac"||tab==="char")openCost(tab);else if(tab==="score")openScores();else openQuickRef()}
 /* コスト表（施設／キャラ）。今のお金と資材で作れるものをハイライト */
 function openCost(tab){
   const me=S.view&&S.view.me;const d=$("#dlg");
@@ -2667,12 +2694,10 @@ function openCost(tab){
     body+=`<div class="sub" style="margin:10px 0 6px">竜騎士王の強化（生成中の3回だけ・1ターン1回）</div>`;
     for(const [k,s] of Object.entries(STRENGTH))body+=row(s.name,{money:0,res:s.res},s.eff,maxLv>=4,maxLv>=4?"":"竜騎士王の生成中のみ");
   }
-  d.innerHTML=`<div class="row"><b class="grow">コスト表</b><button id="dclose">閉じる</button></div>
-  <div class="tabs" style="margin-top:8px"><button data-ct="fac" class="${tab==="fac"?"on primary":""}">🏗 施設</button><button data-ct="char" class="${tab==="char"?"on primary":""}">🗡 キャラ</button></div>
-  ${tab?`<div class="sub">${have?`緑色が、今のお金（${yen(me.money)}）と資材で作れるものです。`:""}</div><div class="costlist">${body}</div>`:`<div class="hint">見たいほうを選んでください。</div>`}`;
+  d.innerHTML=`${refTabsHTML(tab)}
+  <div class="sub">${have?`緑色が、今のお金（${yen(me.money)}）と資材で作れるものです。`:""}</div><div class="costlist">${body}</div>`;
   if(!d.open)d.showModal();
-  d.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>openCost(b.dataset.ct));
-  $("#dclose").onclick=()=>d.close();
+  bindRefTabs();
 }
 function exportLog(){
   const blob=new Blob([JSON.stringify(S.game,null,1)],{type:"application/json"});
@@ -2687,8 +2712,6 @@ function bind(){
   on("brecon",()=>S.reconnect&&S.reconnect());
   on("bcopy",()=>{navigator.clipboard?.writeText($("#shareurl").value);toast("コピーしました")});
   on("bstart",()=>{startSetup(S.game);broadcast()});
-  on("bcost",()=>openCost(null));
-  on("bscore",()=>openScores());
   on("bset",()=>openSettings());
   on("bstay",()=>doAct({kind:"stay"}));
   on("bgennext",()=>doAct({kind:"genNext"}));
@@ -2784,7 +2807,7 @@ const TUT=[
   <p>資材は1種類<b>20個まで</b>しか持てない（資材倉庫1つで+10）。あふれた分は消えるから、使うか売るのじゃ。届いた中身は下の「記録」に出る。</p>
   <h3 style="margin-top:10px">💰 マリーと資材は何に使う？</h3>
   ${tutTbl(["","主な使い道"],[["マリー（お金）","建物を建てる・空賊基地のレベルアップ・侵略の遠征コスト（1,000）・修繕。<b>ゲームの終わりに1,000マリー＝1点</b>"],["資材（6種類）","建物・ランドマーク・空賊基地のレベルアップ・<b>キャラクターを作る</b>"]])}
-  <p style="margin-top:8px">コストは画面上の「📖 コスト表」、得点は「💰 早見表」でいつでも見られる。</p>`},
+  <p style="margin-top:8px">コスト・得点は、右下の「📖 早見表」でいつでも見られる。</p>`},
  {half:"前半",sec:"キングの移動",setup:()=>tutEarly("move"),pop:()=>`<h3>🚶 毎回、まずキングを動かす</h3>
   <ul><li><b>キングを周囲8マスのどれかへ1マス</b>動かす（<b>必ず動く</b>。直前にいたマスには戻れない）</li>
   <li><b>未開放の施設</b>に止まる → 開放</li><li><b>開放済みの建物</b>に止まる → <b>+300マリー</b></li><li><b>売却所</b>に止まる → そのときは多めに売れる</li></ul>`,
@@ -2871,7 +2894,7 @@ const TUT=[
    ["誰が","1ラウンド目に<b>最高得点から30点以上</b>離された下位の人（2人なら2位、3〜4人なら最下位1人、5〜6人なら下位2人まで）","覚醒しなかった<b>全員</b>"],
    ["いつ","<b>11ターン目</b>に自動で","1ラウンド目の順位で決まる：<b>1位14ターン目／2位13ターン目／3位以下12ターン目</b>から（覚醒が誰もいなければ全員11ターン目）"],
    ["何が起きる","生産施設と空賊基地の<b>レベルが1段上がる</b>（上限Lv4）。その後に建てる施設・基地も<b>Lv2から</b>。基地のレベルアップも1段安くなる","空賊基地を<b>自分でLv3→Lv4に上げられる</b>ようになる（建設アクション）"],
-   ["費用・代償","<b>得点−10点</b>","Lv4にするとき<b>3,000マリー＋石20・タク20・雲10・羽根10</b>（減点なし）"]])}
+   ["費用","<b>なし</b>（減点もなし）","Lv4にするとき<b>3,000マリー＋石20・タク20・雲10・羽根10</b>"]])}
   <p style="margin-top:8px">負けている人ほど早く竜騎士王を作れる。<b>巻き返しのための仕組み</b>じゃ。自分が何ターン目からLv4にできるかは、中間発表と2ラウンド目の最初に画面に出る。</p>`},
  {half:"2ラウンド目",sec:"Lv4の建物",setup:()=>tutLate("choose",{r2:true}),pop:()=>`<h3>🏯 Lv4の建物</h3>
   ${tutTbl(["建物","Lv4になると"],[
@@ -3023,13 +3046,24 @@ function tutGo(k){if(!S.tut)return;try{$("#dlg").onclose=null;if($("#dlg").open)
 function tutNext(){if(S.tut)tutGo(S.tut.k+1)}
 function tutShowPop(st,again){
   const d=$("#dlg");const last=st.last&&!again;
-  d.innerHTML=`<div class="tutpop">${st.pop()}</div><div class="row" style="margin-top:8px">${last?`${!st.r2last?`<button class="primary grow" id="tutr2">2ラウンド目の練習へ</button>`:""}<button class="${st.r2last?"primary ":""}grow" id="tutend">${S.tutEmbed?"ゲームに戻る":"タイトルへ戻る"}</button><button class="grow" id="tutmenu2">目次から復習する</button>`:`<button class="primary grow" id="dclose">${again?"閉じる":st.task?"やってみる":"次へ"}</button>`}</div>`;
+  d.innerHTML=`<div class="tutpop">${st.pop()}</div><div class="row" style="margin-top:8px">${last?`${!st.r2last?`<button class="primary grow" id="tutr2">2ラウンド目の練習へ</button>`:""}<button class="${st.r2last?"primary ":""}grow" id="tutend">${S.tutEmbed?"ゲームに戻る":"タイトルへ戻る"}</button><button class="grow" id="tutmenu2">目次から復習する</button>`:`${tutPrevPop(S.tut.k)>=0?`<button class="grow" id="tutprev">◀ 前の説明</button>`:""}<button class="primary grow" id="dclose">${again?"閉じる":st.task?"やってみる":"次へ"}</button>`}</div>`;
   d.showModal();S.tut.popOpen=true;
   const fin=()=>{try{localStorage.setItem(TUT_DONE_KEY,"1")}catch(e){}};
   if(last){d.onclose=null;$("#tutend").onclick=()=>{fin();d.close();tutQuit()};$("#tutmenu2").onclick=()=>{fin();d.close();S.tut.popOpen=false;tutMenu()};
     if($("#tutr2"))$("#tutr2").onclick=()=>{fin();d.close();tutGo(tutR2K())};return}
   $("#dclose").onclick=()=>d.close();
   d.onclose=()=>{d.onclose=null;if(!S.tut)return;S.tut.popOpen=false;if(again){render();return}if(!st.task)tutNext();else render()};
+  const pv=$("#tutprev");if(pv)pv.onclick=()=>{d.onclose=null;tutShowPrev(tutPrevPop(S.tut.k))};
+}
+/* 前の説明に戻る：ゲームの状態はそのままで、前の手順の説明をもう一度読む（さらに前へもさかのぼれる） */
+function tutPrevPop(k){for(let j=k-1;j>=0;j--)if(TUT[j].pop)return j;return -1}
+function tutShowPrev(j){
+  if(!S.tut||j<0)return;const d=$("#dlg");const st=TUT[j];const pj=tutPrevPop(j);
+  d.innerHTML=`<div class="sub">前の説明（${esc(st.sec)}）</div><div class="tutpop">${st.pop()}</div><div class="row" style="margin-top:8px">${pj>=0?`<button class="grow" id="tutprev">◀ もっと前の説明</button>`:""}<button class="primary grow" id="dclose">今の手順に戻る</button></div>`;
+  if(!d.open)d.showModal();S.tut.popOpen=true;
+  d.onclose=()=>{d.onclose=null;if(!S.tut)return;S.tut.popOpen=false;render()};
+  $("#dclose").onclick=()=>d.close();
+  const pv=$("#tutprev");if(pv)pv.onclick=()=>tutShowPrev(pj);
 }
 function tutMenu(){
   const d=$("#dlg");let h=`<h3 style="margin-top:0">🧙 目次</h3><div class="sub">練習したいところを選んでください。そこから順番に進みます。</div>`;let half="";
@@ -3055,42 +3089,44 @@ function tutPanelHTML(){
   const st=tutStep();if(!st)return "";
   const txt=st.task&&(!st.pop||S.tut.popDone)&&!S.tut.popOpen?st.task:"説明を読んだら、次へ進もう";
   const sn=TUT_SECS.findIndex(s=>s.sec===st.sec);
-  return `<div class="panel tutcoach ingame"><div class="row"><span class="tutface">🧙</span><b class="grow">マスター</b><button class="mini" id="tutmenu">目次</button>${st.pop?`<button class="mini" id="tutagain">説明</button>`:""}<button class="mini" id="tutquit">やめる</button></div>
+  return `<div class="panel tutcoach ingame"><div class="row"><span class="tutface">🧙</span><b class="grow">マスター</b><button class="mini" id="tutmenu">目次</button>${tutPrevPop(S.tut.k)>=0?`<button class="mini" id="tutback">◀ 前の説明</button>`:""}${st.pop?`<button class="mini" id="tutagain">説明</button>`:""}<button class="mini" id="tutquit">やめる</button></div>
   <div class="sub">${esc(st.half)}：${esc(st.sec)}（${sn+1}/${TUT_SECS.length}）</div>
   <div style="margin-top:4px">${txt}</div>${st.next?`<div class="row" style="margin-top:6px"><button class="primary" id="tutnext">次へ</button></div>`:""}</div>`;
 }
 function tutBind(){
   const a=$("#tutagain");if(a)a.onclick=()=>{const st=tutStep();if(st&&st.pop&&!tutBusy())tutShowPop(st,true)};
   const m=$("#tutmenu");if(m)m.onclick=()=>{if(!tutBusy())tutMenu()};
+  const bk=$("#tutback");if(bk)bk.onclick=()=>{if(!tutBusy())tutShowPrev(tutPrevPop(S.tut.k))};
   const n=$("#tutnext");if(n)n.onclick=()=>tutNext();
   const q=$("#tutquit");if(q)q.onclick=()=>{if(confirm("チュートリアルをやめて、タイトルに戻りますか？"))tutQuit()};
 }
 /* チュートリアル：押してほしいボタンの決まり（上から順に、画面にあって押せる最初のものを強調する） */
-const tB=id=>`.board:has(.cell[data-isl="${id}"])`;
+/* 盤面は「光っているマス」（置ける・選べるマス）だけを明るくする。光っているマスがない場面は盤面全体 */
+const tB=id=>`.cell.target[data-isl="${id}"]`,tBall=id=>`.board:has(.cell[data-isl="${id}"])`;
 const tQ=()=>S.ui.squad||{sel:{},kings:[]},tP=()=>S.ui.plan||{units:[]};
 const tCnt=(t)=>tP().units.filter(u=>u.type===t).length;
 const TF={
- king:[{sel:tB("P1"),label:"光っているマス（7列目か8列目）"}],
- move:[{sel:tB("P1"),label:"光っているマス"}],
+ king:[{sel:tB("P1"),label:"光っているマス（7列目か8列目）"},{sel:tBall("P1"),label:"光っているマス（7列目か8列目）"}],
+ move:[{sel:tB("P1"),label:"光っているマス"},{sel:tBall("P1"),label:"光っているマス"}],
  labor:[{sel:'[data-act="labor"]',label:"⚒ 労働"}],
  buildAct:[{sel:'[data-act="build"]',label:"🏗 建設"}],
  row1:[{sel:'[data-w="base"]',label:"空賊基地"},{sel:'.cell[data-isl="P1"][data-r="0"][data-c="3"]',when:()=>S.ui.mode,label:"1列目の真ん中（1-D）"},{sel:"#bbuildm",label:"🏗 建てる"}],
- base:[{sel:'[data-w="base"]',label:"空賊基地"},{sel:tB("P1"),when:()=>S.ui.mode,label:"光っているマス"},{sel:"#bbuildm",label:"🏗 建てる"}],
+ base:[{sel:'[data-w="base"]',label:"空賊基地"},{sel:tB("P1"),when:()=>S.ui.mode,label:"光っているマス"},{sel:tBall("P1"),when:()=>S.ui.mode,label:"光っているマス"},{sel:"#bbuildm",label:"🏗 建てる"}],
  genRyu:[{sel:'[data-gen$="|ryukishi"]',label:"竜騎士"}],
  invade:[{sel:'[data-act="invade"]',label:"⚔ 侵略"},{sel:'[data-sqt="P2"]:not(.on)',label:"練習相手の島"},
   {sel:'[data-sq="A|tenshou|1"]',when:()=>(tQ().sel["A|tenshou"]||0)<2,label:"天翔使いの「＋」（2体）"},
   {sel:'[data-sq="A|ryukishi|1"]',when:()=>(tQ().sel["A|ryukishi"]||0)<3,label:"竜騎士の「＋」（3体）"},
   {sel:"#bsquad",label:"編成を確定"},{sel:"#bplan",label:"侵略を確定"},
-  {sel:tB("P2"),when:()=>tP().pick,label:"光っているマス"},
+  {sel:tB("P2"),when:()=>tP().pick,label:"光っているマス"},{sel:tBall("P2"),when:()=>tP().pick,label:"光っているマス"},
   {sel:'[data-pick$="|tenshou"]',label:"天翔使い（先に足場を作る）"},{sel:"[data-pick]",label:"竜騎士"}],
  invRes:[{sel:'[data-tab="P2"]:not(.on)',label:"練習相手の島"},{sel:"#tutnext",label:"次へ"}],
  retake:[{sel:'[data-act="retake"]',label:"🛡 奪還"},
   {sel:"#bplan",when:()=>tCnt("kuzoku")>=1&&tCnt("tenshou")>=2,label:"奪還を確定"},
-  {sel:tB("P1"),when:()=>tP().pick,label:"光っているマス"},
+  {sel:tB("P1"),when:()=>tP().pick,label:"光っているマス"},{sel:tBall("P1"),when:()=>tP().pick,label:"光っているマス"},
   {sel:'[data-pick$="|kuzoku"]',label:"空賊（旗を抜く）"},{sel:'[data-pick$="|tenshou"]',label:"天翔使い（取られたマスを取り返す）"}],
  retRes:[{sel:"#tutnext",label:"次へ"}],
  repair:[{sel:"[data-rep]",label:"🔧 修繕する"},{sel:"#brepdone",label:"これで終える"}],
- rebuild:[{sel:'[data-act="build"]',label:"🏗 建設"},{sel:'[data-w="market"]',label:"売却所の建て直し"},{sel:tB("P1"),when:()=>S.ui.mode,label:"光っているマス"},{sel:"#bbuildm",label:"🏗 建てる"}],
+ rebuild:[{sel:'[data-act="build"]',label:"🏗 建設"},{sel:'[data-w="market"]',label:"売却所の建て直し"},{sel:tB("P1"),when:()=>S.ui.mode,label:"光っているマス"},{sel:tBall("P1"),when:()=>S.ui.mode,label:"光っているマス"},{sel:"#bbuildm",label:"🏗 建てる"}],
  sealed:[{sel:'[data-act="build"],[data-act="retake"]',label:"🏗 建設 か 🛡 奪還"}],
  lv4:[{sel:'[data-act="build"]',label:"🏗 建設"},{sel:"[data-up]",label:"空賊基地A Lv3→4"},{sel:"#bbuildm",label:"🏗 建てる"}],
  lv4view:[{sel:"#bbdone",label:"建設を終える"},{sel:"#tutnext",label:"次へ"}],
@@ -3100,14 +3136,14 @@ const TF={
   {sel:'[data-sq="A|tenshou|1"]',when:()=>(tQ().sel["A|tenshou"]||0)<2,label:"天翔使いの「＋」（2体）"},
   {sel:"[data-sqk]:not(.on)",label:"竜騎士王の「出さない」→「出す」"},
   {sel:"#bsquad",label:"編成を確定"},{sel:"#bplan",label:"侵略を確定"},
-  {sel:tB("P2"),when:()=>tP().pick,label:"光っているマス"},
+  {sel:tB("P2"),when:()=>tP().pick,label:"光っているマス"},{sel:tBall("P2"),when:()=>tP().pick,label:"光っているマス"},
   {sel:'[data-pick$="|tenshou"]',label:"天翔使い（先に足場を作る）"},{sel:'[data-pick^="ryuou:"]',label:"竜騎士王"}],
  kingRes:[{sel:'[data-tab="P2"]:not(.on)',label:"練習相手の島"},{sel:"#tutnext",label:"次へ"}],
 };
 /* 結果を見るだけの手順は、ほかのボタンも押せる（強調だけ） */
 const TF_FREE=new Set(["invRes","retRes","lv4view","kingRes"]);
 /* どの場面でも押してよいボタン（安全のため） */
-const TUT_SAFE='#bundo,#bcancel,#bplanclr,#bunsquad,#bunplan,#dclose,[data-tab],#bcost,#bscore,#bset,#bruletog,.qrfab,#tutagain,#tutmenu,#tutquit,#tutnext';
+const TUT_SAFE='#qrefbtn,#tutback,#bundo,#bcancel,#bplanclr,#bunsquad,#bunplan,#dclose,[data-tab],#bset,#bruletog,.qrfab,#tutagain,#tutmenu,#tutquit,#tutnext';
 function tutVisible(el){if(el.disabled)return false;const d=el.closest("dialog");if(d)return d.open;return !!(el.offsetParent||el.getClientRects().length)}
 function tutResolve(){
   const st=tutStep();S.tut.focusEls=[];S.tut.focusLabel="";S.tut.focusKey="";
@@ -3289,7 +3325,7 @@ function showCellInfo(id,r,c){
 /* ---------- 得点・略奪品の早見表（いつでも開ける） ---------- */
 function openQuickRef(){
   const me=S.view&&S.view.me;const m=me&&hasLM(me,"kinko")?3:1;
-  const d=$("#dlg");d.innerHTML=`<b>💰 得点と略奪品の早見表</b>
+  const d=$("#dlg");d.innerHTML=`${refTabsHTML("pts")}
   <table class="infotbl"><tr><th>侵略で</th><th>得点</th><th>略奪品${m>1?"（あなたは金庫で3倍）":""}</th></tr>
     <tr><td>建物を壊す</td><td>3点</td><td>${yen(500*m)}</td></tr>
     <tr><td>ランドマークを壊す</td><td>5点</td><td>${yen(1500*m)}</td></tr>
@@ -3304,10 +3340,8 @@ function openQuickRef(){
   <table class="infotbl"><tr><th>そのほか</th><th></th></tr>
     <tr><td>領土</td><td>自分の島と相手の島のマスの合計が64で0点。1マスで±1点</td></tr>
     <tr><td>所持金</td><td>千の位の数字がそのまま得点（11,500マリーなら11点）</td></tr>
-    <tr><td>覚醒した</td><td>−10点</td></tr>
-    <tr><td>耐久</td><td>建物3回／Lv4の建物・ランドマーク5回／キング7回（不落の城砦で建物+2）</td></tr></table>
-  <div class="row" style="margin-top:8px"><button id="dclose">閉じる</button></div>`;
-  d.showModal();$("#dclose").onclick=()=>d.close();
+    <tr><td>耐久</td><td>建物3回／Lv4の建物・ランドマーク5回／キング7回（不落の城砦で建物+2）</td></tr></table>`;
+  if(!d.open)d.showModal();bindRefTabs();
 }
 /* ---------- 1ラウンド目の結果：覚醒とLv4のお知らせ（全員に1回だけ） ---------- */
 function maybeR2Popup(){
@@ -3325,14 +3359,14 @@ function maybeR2Popup(){
     <li>生産施設と空賊基地のレベルが1段上がる（上限Lv4。Lv4の建物は耐久5回）。その後に建てた施設・基地もLv2から始まる</li>
     <li>レベルアップのコストが1段安くなる</li>
     <li>11ターン目から空賊基地をLv4にでき、竜騎士王を作れる</li>
-    <li>得点 −10点</li></ul>
+    <li>得点は減らない（費用もかからない）</li></ul>
     <div class="sub" style="margin-top:4px">覚醒するのは、1ラウンド目に最高得点から30点以上離された人のうち下位の人（2〜4人なら1人、5〜6人なら2人まで）。覚醒しなかった人は、1位14・2位13・3位以下12ターン目からLv4にできます。</div></div>
   <div class="row" style="margin-top:8px"><button class="primary" id="dclose">わかった</button><button id="btut2">🧙 チュートリアルで練習</button></div>`;
   d.showModal();$("#dclose").onclick=()=>d.close();
 }
 const renderBase=render;render=function(){renderBase();
   try{if(S.tut&&S.view){const app=$("#app");const f=app.firstElementChild;if(f)f.insertAdjacentHTML("afterend",tutPanelHTML());tutBind();tutTick()}}catch(e){console.error(e)}
-  try{const v=S.view;let q=$("#qrefbtn");if(v&&v.phase&&v.phase!=="lobby"){if(!q){q=document.createElement("button");q.id="qrefbtn";q.className="qref";q.textContent="💰 早見表";q.onclick=openQuickRef;document.body.appendChild(q)}}else if(q)q.remove()}catch(e){console.error(e)}
+  try{const v=S.view;let q=$("#qrefbtn");if(v&&v.phase&&v.phase!=="lobby"){if(!q){q=document.createElement("button");q.id="qrefbtn";q.className="qref";q.textContent="📖 早見表";q.onclick=()=>openRef();document.body.appendChild(q)}}else if(q)q.remove()}catch(e){console.error(e)}
   try{maybeDice()}catch(e){console.error(e)}try{const tryPop=()=>{if(document.querySelector(".diceov")||$("#dlg").open){clearTimeout(S.popRetry);S.popRetry=setTimeout(tryPop,1200);return}maybeR2Popup()};tryPop()}catch(e){console.error(e)}};
 </script>
 </body>
