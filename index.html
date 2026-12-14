@@ -180,7 +180,7 @@ body{word-break:auto-phrase;overflow-wrap:break-word}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.5.3（2026/12/14）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
+const VERSION = "v1.5.4（2026/12/14）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -1091,6 +1091,7 @@ function viewFor(g,pid){
       board:reveal?islandView(p):null,
       score:g.phase==="result"?score(g,p):null,money:g.phase==="result"?p.money:null})),
     scores:reveal&&g.phase!=="lobby"&&g.phase!=="setup"?g.players.map(p=>({id:p.id,name:p.name,...score(g,p)})):null,
+    myScore:me&&g.phase!=="lobby"&&g.phase!=="setup"?score(g,me):null,
     lobby:g.players.map(p=>({id:p.id,name:p.name,connected:p.connected,cpu:p.cpu||null}))};
 }
 function publicSelf(p,g){const o=clone(p);delete o.token;o.undoCount=p.undo.length;delete o.undo;o.cap=cap(p);o.supply=moneySupply(p,g.turn);o.laborBase=laborBase(p,g.turn);o.score=score(g,p);
@@ -2646,6 +2647,22 @@ function openScores(){
   ${rows.map((r,i)=>`<tr${r.id===(v.me&&v.me.id)?' style="font-weight:bold"':""}><td>${i+1}</td><td>${esc(r.name)}</td>${r2?`<td class="n"><b>${r.sum}</b></td><td class="n">${v.r1[r.id]?v.r1[r.id].total:"-"}</td>`:""}<td class="n"><b>${r.total}</b></td><td class="n">${r.territory}</td><td class="n">${r.flagPts}</td><td class="n">${r.buildings}</td><td class="n">${r.destroy}</td><td class="n">${r.money}</td><td class="n">${awkMark(v,r.id)}</td></tr>`).join("")}</table></div>`;
   if(!d.open)d.showModal();bindRefTabs();
 }
+/* 自分の得点の内訳（いつでも見られる。ほかの人の得点は視察フェーズから） */
+function openMyScore(){
+  const v=S.view;const s=v&&v.myScore;const d=$("#dlg");if(!s)return openQuickRef();
+  const r=(a,b,c)=>`<tr><td>${a}</td><td class="n"><b>${b}</b></td><td>${c}</td></tr>`;
+  d.innerHTML=`${refTabsHTML("pts")}<b>自分の得点の内訳（${v.round}ラウンド目・${v.phase==="inspect"?"視察フェーズ":v.turn+"ターン目"}）</b>
+  <div class="sub">今の盤面で計算した得点です（ゲーム終了時の得点とは変わります）。</div>
+  <table class="infotbl"><tr><th>項目</th><th>点</th><th>中身</th></tr>
+  ${r("領土",s.territory,`自分の島で持っているマス ${s.own}・相手の島で取ったマス ${s.away}（64マスより少ない分だけ減る）`)}
+  ${r("旗",s.flagPts,`立てた旗 ${s.flags}本 × 2点`)}
+  ${r("建設物",s.buildings,`建物 ${s.others}個 × 2点・ランドマーク ${s.lm}個 × 5点・中央に近いボーナス +${s.posBonus}`)}
+  ${(()=>{const P=(v.me&&v.me.pts)||{};const n=k=>s[k]!=null?s[k]:(P[k]||0);return r("破壊・瀕死",s.destroy,`建物を壊した ${n("destroyB")}個 × 3点・ランドマーク ${n("destroyL")}個 × 5点・キングの瀕死 ${n("kills")}回 × 10点`)})()}
+  ${r("所持金",s.money,`${yen(s.moneyRaw!=null?s.moneyRaw:(v.me?v.me.money:0))}（1,000マリーで1点）`)}
+  <tr><td><b>合計</b></td><td class="n"><b>${s.total}</b></td><td>${v.round===2&&v.r1&&v.me&&v.r1[v.me.id]?`1ラウンド目 ${v.r1[v.me.id].total}点と合わせて ${v.r1[v.me.id].total+s.total}点`:""}</td></tr></table>
+  <div class="row" style="margin-top:8px"><button id="bmyback">◀ 早見表に戻る</button></div>`;
+  if(!d.open)d.showModal();bindRefTabs();$("#bmyback").onclick=()=>openQuickRef();
+}
 /* 早見表：得点と略奪品／コスト（施設・キャラ）／今の得点 を1つの画面にまとめる（右下の「📖 早見表」から） */
 function refTabsHTML(cur){const v=S.view;const sc=!!(v&&v.scores);
   const t=(k,n,dis)=>`<button data-rt="${k}" class="${cur===k?"on primary":""}" ${dis?"disabled title='視察フェーズ（10ターン目の後）から見られます'":""}>${n}</button>`;
@@ -3342,6 +3359,7 @@ function showCellInfo(id,r,c){
 function openQuickRef(){
   const me=S.view&&S.view.me;const m=me&&hasLM(me,"kinko")?3:1;
   const d=$("#dlg");d.innerHTML=`${refTabsHTML("pts")}
+  ${S.view&&S.view.myScore?`<div class="row" style="margin-bottom:8px"><button id="bmyscore" class="grow">🧾 自分の得点の内訳を見る</button></div>`:""}
   <table class="infotbl"><tr><th>侵略で</th><th>得点</th><th>略奪品${m>1?"（あなたは金庫で3倍）":""}</th></tr>
     <tr><td>建物を壊す</td><td>3点</td><td>${yen(500*m)}</td></tr>
     <tr><td>ランドマークを壊す</td><td>5点</td><td>${yen(1500*m)}</td></tr>
@@ -3357,7 +3375,7 @@ function openQuickRef(){
     <tr><td>領土</td><td>自分の島と相手の島のマスの合計が64で0点。1マスで±1点</td></tr>
     <tr><td>所持金</td><td>千の位の数字がそのまま得点（11,500マリーなら11点）</td></tr>
     <tr><td>耐久</td><td>建物3回／Lv4の建物・ランドマーク5回／キング7回（不落の城砦で建物+2）</td></tr></table>`;
-  if(!d.open)d.showModal();bindRefTabs();
+  if(!d.open)d.showModal();bindRefTabs();const ms=$("#bmyscore");if(ms)ms.onclick=()=>openMyScore();
 }
 /* ---------- 1ラウンド目の結果：覚醒とLv4のお知らせ（全員に1回だけ） ---------- */
 function maybeR2Popup(){
