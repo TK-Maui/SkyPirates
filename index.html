@@ -180,7 +180,7 @@ body{word-break:auto-phrase;overflow-wrap:break-word}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.5.6（2026/12/15）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
+const VERSION = "v1.5.7（2026/12/15）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -1999,8 +1999,11 @@ function cpuPlanRetake(g,p){
   const av=cpuAvail(g,p,true).concat([]);const cap=maxUnits(p);const units=[];
   const flags=p.flags.slice();const owner=p.owner.slice();
   let v=0;
+  /* 旗1本を抜く価値：相手の2点＋この先の縄張り料。自分の島に旗がたまるほど重く見る（放っておくと相手の点とお金が増え続けるため） */
+  const nF=flags.filter(f=>f&&f!==p.id).length;const FW=(typeof window!=="undefined"&&window.CPU_FLAGW!=null?window.CPU_FLAGW:0.3);
+  const flagVal=(2*CPU_PT+300+FLAG_FEE*cpuLeft(g))*(cpuOld(p)?1:1+FW*Math.max(0,Math.min(nF,8)-1));
   // 空賊：旗のマスに置いて旗を抜く
-  for(const k of av.filter(u=>u.type==="kuzoku")){if(units.length>=cap)break;const i=flags.findIndex(f=>f&&f!==p.id);if(i<0)break;flags[i]=null;v+=2*CPU_PT+300+FLAG_FEE*cpuLeft(g);units.push({type:"kuzoku",base:k.base,r:Math.floor(i/8),c:i%8})}
+  for(const k of av.filter(u=>u.type==="kuzoku")){if(units.length>=cap)break;const i=flags.findIndex(f=>f&&f!==p.id);if(i<0)break;flags[i]=null;v+=flagVal;units.push({type:"kuzoku",base:k.base,r:Math.floor(i/8),c:i%8})}
   // 竜騎士・竜騎士王：範囲の旗を壊す（自分の領土に立つ。奪還は前＝1列目方向）
   for(const a of av.filter(u=>u.type==="ryukishi"||u.type==="ryuou")){
     if(units.length>=cap)break;let best=null,bv=0;
@@ -2008,7 +2011,7 @@ function cpuPlanRetake(g,p){
     for(let i=0;i<64;i++){if(owner[i]!==p.id)continue;const r=Math.floor(i/8),c=i%8;const rg=a.type==="ryuou"?kingRange(r,c,-1,up.shinsou||0):rangeOf(r,c,-1);
       let n=0;for(const j of rg)if(flags[j]&&flags[j]!==p.id)n++;
       let tk=0;if(up.kamui)for(const j of rg)if(owner[j]!==p.id&&!flags[j])tk++;
-      const val=n*(2*CPU_PT+300+FLAG_FEE*cpuLeft(g))+tk*CPU_PT;if(val>bv){bv=val;best={i,rg}}}
+      const val=n*flagVal+tk*CPU_PT;if(val>bv){bv=val;best={i,rg}}}
     if(!best)continue;
     for(const j of best.rg){if(flags[j]&&flags[j]!==p.id)flags[j]=null;if(up.kamui&&owner[j]!==p.id&&!flags[j])owner[j]=p.id}
     v+=bv;const r=Math.floor(best.i/8),c=best.i%8;units.push(a.type==="ryuou"?{type:"ryuou",id:a.id,r,c}:{type:"ryukishi",base:a.base,r,c});
