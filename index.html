@@ -180,7 +180,7 @@ body{word-break:auto-phrase;overflow-wrap:break-word}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.5.8（2026/12/16）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
+const VERSION = "v1.5.9（2026/12/16）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -229,7 +229,7 @@ const MARKET_REBUILD = {name:"売却所の建て直し",money:1500,res:{hane:10,
 /* 建設でいちばん安いものの値段（これより少ないと建設アクションを選べない） */
 const MIN_BUILD_MONEY = Math.min(...Object.values(BUILD).map(b=>b.money),BASE_UP[2].money,MARKET_REBUILD.money,...LANDMARKS.map(l=>l.money));
 const TOTAL_TURNS = 20, INSPECT_AFTER = 10;
-/* 縄張り料（v1.5.5・テスト中）：ほかの島に立っている旗1本につき、毎ターンの支給のあと、島の持ち主から旗の持ち主へ移るお金（持ち主のお金が足りなければあるだけ） */
+/* ナワバリ料（v1.5.5・テスト中）：ほかの島に立っている旗1本につき、毎ターンの支給のあと、島の持ち主から旗の持ち主へ移るお金（持ち主のお金が足りなければあるだけ） */
 const FLAG_FEE = 100;
 
 /* ================= ユーティリティ ================= */
@@ -531,10 +531,10 @@ function startTurn(g,t){
       const addTxt=RES.filter(r=>add[r]).map(r=>RES_JA[r]+add[r]).join("・")||"なし";
       logP(g,p,`支給：${yen(m)}／資材 ${addTxt}${lost?`（上限超過で${lost}個消滅）`:""}`);
     }
-    // 縄張り料：自分の島に立っているほかの人の旗1本につき FLAG_FEE を旗の持ち主へ
+    // ナワバリ料：自分の島に立っているほかの人の旗1本につき FLAG_FEE を旗の持ち主へ
     {const got={};for(let i=0;i<64;i++){const fl=p.flags[i];if(!fl||fl===p.id)continue;const m=Math.min(FLAG_FEE,p.money);if(m<=0)break;p.money-=m;got[fl]=(got[fl]||0)+m}
      for(const [fid,m] of Object.entries(got)){const q=P_OF(g,fid);if(!q)continue;q.money+=m;p.stats.feePaid=(p.stats.feePaid||0)+m;q.stats.feeGot=(q.stats.feeGot||0)+m;
-       logP(g,p,`縄張り料：${q.name}の旗${m/FLAG_FEE|0}本ぶん ${yen(m)} を払った`);logP(g,q,`縄張り料：${p.name}の島の旗から ${yen(m)} を受け取った`)}}
+       logP(g,p,`ナワバリ料：${q.name}の旗${m/FLAG_FEE|0}本ぶん ${yen(m)} を払った`);logP(g,q,`ナワバリ料：${p.name}の島の旗から ${yen(m)} を受け取った`)}}
     // 生成中キャラの完成
     for(const {b} of bases(p)){
       if(alive(b)&&b.gen&&b.gen.readyTurn<=t){p.chars.push({id:++p.charSeq,type:b.gen.type,base:b.label,restUntil:0,up:b.gen.up||null});logP(g,p,`${CHARS[b.gen.type].name}が完成（空賊基地${b.label}）`);b.gen=null}
@@ -1079,7 +1079,7 @@ function makeRecord(g,p){
 const REC_COLS=[["round","ラウンド"],["name","名前"],["total","合計点"],["territory","領土点"],["away","他の島の領土(マス)"],["flags","旗(本)"],["buildings","建設物点"],["posBonus","うち位置ボーナス"],["destroy","破壊・瀕死点"],["moneyPts","所持金点"],["allyPts","覚醒の減点"],
   ["landmark","ランドマーク"],["lmTurn","LM建設ターン"],["ally","覚醒"],["labor","労働(回)"],["build","建設(回)"],["invade","侵略(回)"],["retake","奪還(回)"],["seq","アクション順"],
   ["laborMoney","労働収入"],["kingMoney","キングの建物収入"],["moneyEnd","最終所持金"],["destroyB","建物破壊"],["destroyL","LM破壊"],["kills","瀕死にした"],["downed","瀕死にされた"],["lostB","壊された建物"],["repairs","修繕"],
-  ["sold","売却(個)"],["lostRes","消滅資材(個)"],["genT","天翔使い生成"],["genK","空賊生成"],["genR","竜騎士生成"],["genO","竜騎士王生成"],["upH","咆哮"],["upS","伸槍"],["upK","神威"],["skipped","代行された回数"],["feeGot","縄張り料(受取)"],["feePaid","縄張り料(支払)"]];
+  ["sold","売却(個)"],["lostRes","消滅資材(個)"],["genT","天翔使い生成"],["genK","空賊生成"],["genR","竜騎士生成"],["genO","竜騎士王生成"],["upH","咆哮"],["upS","伸槍"],["upK","神威"],["skipped","代行された回数"],["feeGot","ナワバリ料(受取)"],["feePaid","ナワバリ料(支払)"]];
 function islandView(p){return {id:p.id,name:p.name,grid:p.grid,hits:p.hits,kingHits:p.kingHits,chars:p.chars.map(c=>({id:c.id,type:c.type,base:c.base,restUntil:c.restUntil,up:c.up||null,floating:!!c.floating})),owner:p.owner,flags:p.flags,dmg:p.dmg,king:p.king,kingDmg:p.kingDmg,kingDownTurn:p.kingDownTurn,landmarkId:p.landmarkId,sealedTurn:p.sealedTurn,
   kings:p.chars.filter(c=>c.type==="ryuou").map(c=>({base:c.base,up:c.up})),gens:p.grid.filter(b=>b&&b.kind==="base"&&b.gen&&b.gen.type==="ryuou").map(b=>({label:b.label,up:b.gen.up,readyTurn:b.gen.readyTurn}))}}
 function viewFor(g,pid){
@@ -1720,8 +1720,10 @@ function cpuGen(g,p){
     if(b.level>=4&&t+3<=TOTAL_TURNS){const c={money:0,res:CHARS.ryuou.res};if(canAfford(p,c))opts.push({v:9000+(TOTAL_TURNS-t)*300,a:{kind:"gen",i,char:"ryuou"}})}
     const kp={money:0,res:{...keep.res}};for(const[k,v]of Object.entries(lv4keep.res||{}))kp.res[k]=Math.max(kp.res[k]||0,v);
     if(b.level>=3&&(have.ryukishi||0)<want.ryukishi+(war?2:0)&&t+1<=TOTAL_TURNS-(s&&p.money>=6000?2:0)){const c={money:0,res:CHARS.ryukishi.res};if(cpuCanPay(p,c,over||war?(lv4Near?lv4Keep:lmKeep):kp))opts.push({v:5200-(have.ryukishi||0)*250+(over?1500:0),a:{kind:"gen",i,char:"ryukishi"}})}
-    if((have.tenshou||0)<want.tenshou+(over&&t>=8?2:0)){const c={money:0,res:CHARS.tenshou.res};if(cpuCanPay(p,c,kp))opts.push({v:4200-(have.tenshou||0)*500,a:{kind:"gen",i,char:"tenshou"}})}
-    if(b.level>=2&&(have.kuzoku||0)<want.kuzoku+(over&&t>=8?2:0)){const c={money:0,res:CHARS.kuzoku.res};if(cpuCanPay(p,c,kp))opts.push({v:2500+FLAG_FEE*cpuLeft(g)*0.5-(have.kuzoku||0)*600,a:{kind:"gen",i,char:"kuzoku"}})}
+    /* Lv3の基地は竜騎士のために空けておく：ほかに空いている基地があれば、天翔使い・空賊はそっちで作る（TKくんのやり方） */
+    const keepForRk=!cpuOld(p)&&b.level>=3&&bases(p).some(x=>x.i!==i&&alive(x.b)&&x.b.level<3&&!x.b.gen&&!ts.genBases.includes(x.i));
+    if(!keepForRk&&(have.tenshou||0)<want.tenshou+(over&&t>=8?2:0)){const c={money:0,res:CHARS.tenshou.res};if(cpuCanPay(p,c,kp))opts.push({v:4200-(have.tenshou||0)*500,a:{kind:"gen",i,char:"tenshou"}})}
+    if(!keepForRk&&b.level>=2&&(have.kuzoku||0)<want.kuzoku+(over&&t>=8?2:0)){const c={money:0,res:CHARS.kuzoku.res};if(cpuCanPay(p,c,kp))opts.push({v:2500+FLAG_FEE*cpuLeft(g)*0.5-(have.kuzoku||0)*600,a:{kind:"gen",i,char:"kuzoku"}})}
   }
   if(!opts.length)return null;
   opts.forEach(o=>o.v=cpuNoise(p,o.v));opts.sort((a,b)=>b.v-a.v);
@@ -1762,11 +1764,12 @@ function cpuBuildOptions(g,p){
     const nb=bases(p).length;
     const lmB=landmarkBuilt(p);
     if(!lmB&&LM[p.landmarkId].ok(p))add("landmark",{money:LM[p.landmarkId].money,res:LM[p.landmarkId].res},cpuLmValue(g,p)-2*CPU_PT,top);
+    /* ↓強い：3〜8ターン目に資材倉庫を1つ（上限を上げて、竜騎士の資材をためられるようにする。TKくんのやり方） */
     for(const f of ["mine","lab","shrine"])add(f,BUILD[f],cpuFacValue(g,p,f)+(f==="lab"&&!lmB&&p.landmarkId==="toudai"&&countFac(p,"lab")<2&&g.turn<=13?4500:0),top);
     if(nb<(s?3:2)||(nb<4&&g.turn<=12&&p.money>6000)){const v=nb===0?9000:nb===1?(g.turn<=12?4500:1500):nb===2?(g.turn<=13?2500:600):800;add("base",BUILD.base,v,(!cpuOld(p)&&s)?sq.reduce((a,i)=>{const sc=x=>posVal(x)-900*cpuExposed(p,x);return sc(i)>sc(a)?i:a},top):top)}
     /* ↑強い：空賊基地は、縦横の隣に空きマスが少ない（竜騎士が攻撃の足場を作りにくい）ところに建てる */
     const C=cap(p);const inc=cpuIncome(p,g.turn+1);const over=RES.reduce((a,r)=>a+Math.max(0,p.res[r]+inc[r]*2-C),0);
-    add("warehouse",BUILD.warehouse,Math.min(3500,over*45)+(countKind(p,"warehouse")===0&&LM[p.landmarkId].id==="jousai"&&!lmB?3500:0),top);
+    add("warehouse",BUILD.warehouse,(s&&!cpuOld(p)&&countKind(p,"warehouse")===0&&g.turn>=3&&g.turn<=8?6000:0)+Math.min(3500,over*45)+(countKind(p,"warehouse")===0&&LM[p.landmarkId].id==="jousai"&&!lmB?3500:0),top);
     if(p.marketLost&&!p.grid.some(x=>x&&x.kind==="market"))add("market",MARKET_REBUILD,4500+Math.min(3000,RES.reduce((a,r)=>a+Math.max(0,p.res[r]-15),0)*40),top);
   }
   // 空賊基地のレベルアップ
@@ -2019,7 +2022,7 @@ function cpuPlanRetake(g,p){
   const av=cpuAvail(g,p,true).concat([]);const cap=maxUnits(p);const units=[];
   const flags=p.flags.slice();const owner=p.owner.slice();
   let v=0;
-  /* 旗1本を抜く価値：相手の2点＋この先の縄張り料。自分の島に旗がたまるほど重く見る（放っておくと相手の点とお金が増え続けるため） */
+  /* 旗1本を抜く価値：相手の2点＋この先のナワバリ料。自分の島に旗がたまるほど重く見る（放っておくと相手の点とお金が増え続けるため） */
   const nF=flags.filter(f=>f&&f!==p.id).length;const FW=(typeof window!=="undefined"&&window.CPU_FLAGW!=null?window.CPU_FLAGW:0.3);
   const flagVal=(2*CPU_PT+300+FLAG_FEE*cpuLeft(g))*(cpuOld(p)?1:1+FW*Math.max(0,Math.min(nF,8)-1));
   // 空賊：旗のマスに置いて旗を抜く
@@ -2691,7 +2694,7 @@ function openMyScore(){
   <div class="sub">今の盤面で計算した得点です（ゲーム終了時の得点とは変わります）。</div>
   <table class="infotbl"><tr><th>項目</th><th>点</th><th>中身</th></tr>
   ${r("領土",s.territory,`自分の島で持っているマス ${s.own}・相手の島で取ったマス ${s.away}（64マスより少ない分だけ減る）`)}
-  ${r("旗",s.flagPts,`立てた旗 ${s.flags}本 × 2点（縄張り料は所持金に入る）`)}
+  ${r("旗",s.flagPts,`立てた旗 ${s.flags}本 × 2点（ナワバリ料は所持金に入る）`)}
   ${r("建設物",s.buildings,`建物 ${s.others}個 × 2点・ランドマーク ${s.lm}個 × 5点・中央に近いボーナス +${s.posBonus}`)}
   ${(()=>{const P=(v.me&&v.me.pts)||{};const n=k=>s[k]!=null?s[k]:(P[k]||0);return r("破壊・瀕死",s.destroy,`建物を壊した ${n("destroyB")}個 × 3点・ランドマーク ${n("destroyL")}個 × 5点・キングの瀕死 ${n("kills")}回 × 10点`)})()}
   ${r("所持金",s.money,`${yen(s.moneyRaw!=null?s.moneyRaw:(v.me?v.me.money:0))}（1,000マリーで1点）`)}
@@ -2900,7 +2903,7 @@ const TUT=[
   <li>相手の島の上にキャラを置く（<b>配置</b>）。処理の順は <b>天翔使い→空賊→竜騎士</b></li></ol>
   <ul><li><b>天翔使い</b>：選んだマスと隣の2マスを<b>あなたの領土（足場）</b>にする。1マス目は建物やキングのいないマスだけ</li>
   <li><b>竜騎士</b>：<b>光っているマス（自分の領土か、天翔使いで取る予定のマス）にだけ置ける</b>。<b>前（8列目の方向）の3マスと左右</b>に1回ずつ攻撃</li>
-  <li><b>空賊</b>：足場に旗を立てる（旗1本＝2点）。旗が立っている間は、毎ターン<b>縄張り料${yen(FLAG_FEE)}</b>を島の持ち主からもらえる</li>
+  <li><b>空賊</b>：足場に旗を立てる（旗1本＝2点）。旗が立っている間は、毎ターン<b>ナワバリ料${yen(FLAG_FEE)}</b>を島の持ち主からもらえる</li>
   <li>建物は<b>3回</b>（Lv4とランドマークは5回）当てると壊れる。一番多く当てた人に<b>3点＋500マリー</b>（ランドマークは5点＋1,500）</li>
   <li><b>キング</b>は7回当てると瀕死。<b>10点＋3,000マリー</b></li></ul>
   <div class="sub">盤面のオレンジ枠が攻撃範囲。相手の建物をタップすると、耐久や得点が見られる。</div>`,
@@ -2909,7 +2912,7 @@ const TUT=[
  {half:"後半",sec:"侵略",fk:"invRes",task:"結果は下の「記録」と「練習相手の島」のタブで見られる。見たら「次へ」",next:true},
  {half:"後半",sec:"奪還",setup:()=>{tutLate("choose");tutFoot()},pop:()=>`<h3>🛡 攻められた！奪還のルール</h3>
   <p>練習相手があなたの島に<b>足場（相手の色のマス）と旗</b>を作った…という想定じゃ。自分の島の盤面を見てみよう。</p>
-  <ul><li>取られたマスは<b>自分の領土ではなくなる</b>（領土点が減り、そこには建てられない）。<b>旗</b>は1本2点、相手の点になる。さらに旗1本につき毎ターン<b>縄張り料${yen(FLAG_FEE)}</b>を相手に払うことになる</li>
+  <ul><li>取られたマスは<b>自分の領土ではなくなる</b>（領土点が減り、そこには建てられない）。<b>旗</b>は1本2点、相手の点になる。さらに旗1本につき毎ターン<b>ナワバリ料${yen(FLAG_FEE)}</b>を相手に払うことになる</li>
   <li>足場をそのままにすると、次の侵略でそこから攻撃される</li></ul>
   <p><b>奪還</b>（遠征コストなし）は、自分の島にキャラを置いて取り返す。処理の順は <b>竜騎士→空賊→天翔使い</b>。</p>
   ${tutTbl(["キャラ","奪還でできること"],[["天翔使い","取られたマスを<b>2マス取り返す</b>（旗のあるマスは取り返せない）"],["空賊","<b>敵の旗のマス</b>に置いて旗を抜く"],["竜騎士","自分の領土に立ち、<b>前（1列目の方向）と左右</b>にある敵の旗を壊す"]])}`,
@@ -3402,8 +3405,8 @@ function openQuickRef(){
     <tr><td>ランドマークを壊す</td><td>5点</td><td>${yen(1500*m)}</td></tr>
     <tr><td>キングを瀕死にする</td><td>10点</td><td>${yen(3000*m)}</td></tr>
     <tr><td>相手の島のマスを取る</td><td>1点／マス</td><td>—</td></tr>
-    <tr><td>旗を立てる</td><td>2点／本</td><td>縄張り料 ${yen(FLAG_FEE)}／本・毎ターン</td></tr></table>
-  <div class="sub">破壊・瀕死は、一番多く攻撃を当てた人に入る（同数なら後から当てた人）。強欲の金庫があると略奪品が3倍。旗を壊しても得点は入らない。旗が立っている間は、毎ターンの支給のあと、島の持ち主から縄張り料（1本${yen(FLAG_FEE)}）をもらえる。侵略には遠征コスト1,000マリー。</div>
+    <tr><td>旗を立てる</td><td>2点／本</td><td>ナワバリ料 ${yen(FLAG_FEE)}／本・毎ターン</td></tr></table>
+  <div class="sub">破壊・瀕死は、一番多く攻撃を当てた人に入る（同数なら後から当てた人）。強欲の金庫があると略奪品が3倍。旗を壊しても得点は入らない。旗が立っている間は、毎ターンの支給のあと、島の持ち主からナワバリ料（1本${yen(FLAG_FEE)}）をもらえる。侵略には遠征コスト1,000マリー。</div>
   <table class="infotbl"><tr><th>建てて</th><th>得点（20ターン終了時に残っていれば）</th></tr>
     <tr><td>建物1つ</td><td>2点＋位置ボーナス</td></tr>
     <tr><td>ランドマーク</td><td>5点＋位置ボーナス</td></tr>
