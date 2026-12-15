@@ -180,7 +180,7 @@ body{word-break:auto-phrase;overflow-wrap:break-word}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.5.7（2026/12/15）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
+const VERSION = "v1.5.8（2026/12/16）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -323,6 +323,10 @@ function inB(r,c){return r>=0&&r<8&&c>=0&&c<8}
 /* 攻撃範囲（前・斜め前・左右の5マス）。f=+1は侵略（前＝8列目方向）、f=-1は奪還 */
 /* 1列目に建てられるのはA・B・G・Hの4マスだけ（C〜Fには建てられない） */
 /* マスの位置ボーナス（外側からの距離） */
+/* 攻められやすさ：縦横の隣のうち、建物・キングがなく領土にされうるマスの数（少ないほど竜騎士に狙われにくい） */
+function cpuExposed(p,i){const r=Math.floor(i/8),c=i%8;let n=0;for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const rr=r+dr,cc=c+dc;if(rr<0||rr>7||cc<0||cc>7)continue;const j=rr*8+cc;const b=p.grid[j];if((b&&!b.destroyed)||(p.king&&p.king.r===rr&&p.king.c===cc))continue;n++}return n}
+/* 2ラウンド目、Lv4（→竜騎士王）を待っている最中か：まだLv4がなく、Lv3の基地が残っていて、王が間に合う（16ターン目まで） */
+function cpuLv4Wait(g,p){return g.round===2&&g.turn>=lv4Turn(g,p)-2&&g.turn<=16&&!bases(p).some(({b})=>alive(b)&&b.level>=4)&&(cpuOld(p)||bases(p).some(({b})=>alive(b)&&b.level>=3))}
 function ringOf(i){const r=Math.floor(i/8),c=i%8;return Math.min(r,7-r,c,7-c)}
 function noBuildSq(r,c){return r===0&&c>=2&&c<=5}
 function rangeOf(r,c,f){return [[r+f,c-1],[r+f,c],[r+f,c+1],[r,c-1],[r,c+1]].filter(([a,b])=>inB(a,b)).map(([a,b])=>idx(a,b))}
@@ -1603,12 +1607,16 @@ function cpuReserve(g,p){
   const keep={money:0,res:{}};
   const add=(cost)=>{keep.money+=cost.money||0;for(const[k,v]of Object.entries(cost.res||{}))keep.res[k]=(keep.res[k]||0)+v};
   if(g.turn<=15&&!landmarkBuilt(p)){const lm=LM[p.landmarkId];add({money:0,res:lm.res})}
-  if(g.round===2&&g.turn>=lv4Turn(g,p)-2&&!bases(p).some(({b})=>alive(b)&&b.level>=4))add({money:0,res:LV4_OPEN_COST.res});
+  if(cpuOld(p)?(g.round===2&&g.turn>=lv4Turn(g,p)-2&&!bases(p).some(({b})=>alive(b)&&b.level>=4)):(cpuLv4Wait(g,p)&&g.turn>=lv4Turn(g,p)-1))add({money:0,res:LV4_OPEN_COST.res});
+  /* Lv4ができたら、竜騎士王の資材を残す */
+  if(!cpuOld(p)&&g.round===2&&g.turn+3<=TOTAL_TURNS&&bases(p).some(({b})=>alive(b)&&b.level>=4&&!b.gen))add({money:0,res:CHARS.ryuou.res});
   const ms=cpuMilestone(g,p);if(ms&&!(ms.a.what==="landmark"))add({money:0,res:ms.cost.res||{}});
   const bs=bases(p).filter(({b})=>alive(b));
   if(g.turn>=4&&g.turn<=11&&bs.length&&baseMaxLv(p)<3){const b=bs.reduce((a,x)=>x.b.level>a.b.level?x:a).b;const c=baseUpCost(p,b);if(c)add({money:0,res:c.res})}
   // あふれそうな資材は残さない
-  const C=cap(p);for(const r of Object.keys(keep.res))keep.res[r]=Math.max(0,Math.min(keep.res[r],C-2));
+  /* Lv4は石・タクを20個ずつ使う（倉庫がなければ上限ちょうど）。待っている間は上限まで残す */
+  const lv4wait=!cpuOld(p)&&cpuLv4Wait(g,p);
+  const C=cap(p);for(const r of Object.keys(keep.res))keep.res[r]=Math.max(0,Math.min(keep.res[r],lv4wait&&LV4_OPEN_COST.res[r]?C:C-2));
   return keep;
 }
 
@@ -1697,16 +1705,21 @@ function cpuGen(g,p){
   /* 資材があふれそうなら、とっておく分を気にせずキャラに使う */
   const over=(()=>{const C=cap(p),inc=cpuIncome(p,t+1);return RES.some(r=>p.res[r]+inc[r]>C)})();
   const lmKeep=!landmarkBuilt(p)&&t<=15?{money:0,res:{...LM[p.landmarkId].res}}:{money:0,res:{}};
-  const lv4keep=g.round===2&&g.turn>=lv4Turn(g,p)-2&&!bases(p).some(({b})=>alive(b)&&b.level>=4)?{money:0,res:LV4_OPEN_COST.res}:{};
+  const lv4keep=(cpuOld(p)?(g.round===2&&g.turn>=lv4Turn(g,p)-2&&!bases(p).some(({b})=>alive(b)&&b.level>=4)):cpuLv4Wait(g,p))?{money:0,res:LV4_OPEN_COST.res}:{};
   /* 攻められている（島に敵の足場・旗がある、壊された建物がある）ときは、建物より竜騎士を優先して作り続ける */
   const war=!cpuOld(p)&&t>=8&&(p.owner.some(o=>o!==p.id)||p.flags.some(f=>f&&f!==p.id)||p.grid.some(x=>x&&x.destroyed));
+  /* Lv4にあと1ターンで届く（解放済みか次のターンに解放・お金と資材が次の支給でそろう）ときだけ、竜騎士より優先する
+     （届かないのに取っておくと、竜騎士も王も作れずに終わる） */
+  const lv4Near=!cpuOld(p)&&!!lv4keep.res&&t>=lv4Turn(g,p)-1&&(()=>{const inc=cpuIncome(p,t+1);return p.money+1500>=LV4_OPEN_COST.money&&Object.entries(LV4_OPEN_COST.res).every(([k,v])=>p.res[k]+inc[k]>=v)})();
+  /* 攻められていても・資材があふれそうでも、Lv4に要る資材は竜騎士に使わない（Lv4→竜騎士王のほうが大事） */
+  const lv4Keep={money:lmKeep.money||0,res:{...(lmKeep.res||{})}};for(const[k,v]of Object.entries(lv4keep.res||{}))lv4Keep.res[k]=Math.max(lv4Keep.res[k]||0,v);
   const opts=[];
   for(const {b,i} of bases(p)){
     if(!alive(b)||b.gen||ts.genBases.includes(i))continue;
     // 竜騎士王：完成まで3ターン。19ターン目までに完成するなら作る
     if(b.level>=4&&t+3<=TOTAL_TURNS){const c={money:0,res:CHARS.ryuou.res};if(canAfford(p,c))opts.push({v:9000+(TOTAL_TURNS-t)*300,a:{kind:"gen",i,char:"ryuou"}})}
     const kp={money:0,res:{...keep.res}};for(const[k,v]of Object.entries(lv4keep.res||{}))kp.res[k]=Math.max(kp.res[k]||0,v);
-    if(b.level>=3&&(have.ryukishi||0)<want.ryukishi+(war?2:0)&&t+1<=TOTAL_TURNS-(s&&p.money>=6000?2:0)){const c={money:0,res:CHARS.ryukishi.res};if(cpuCanPay(p,c,over||war?lmKeep:kp))opts.push({v:5200-(have.ryukishi||0)*250+(over?1500:0),a:{kind:"gen",i,char:"ryukishi"}})}
+    if(b.level>=3&&(have.ryukishi||0)<want.ryukishi+(war?2:0)&&t+1<=TOTAL_TURNS-(s&&p.money>=6000?2:0)){const c={money:0,res:CHARS.ryukishi.res};if(cpuCanPay(p,c,over||war?(lv4Near?lv4Keep:lmKeep):kp))opts.push({v:5200-(have.ryukishi||0)*250+(over?1500:0),a:{kind:"gen",i,char:"ryukishi"}})}
     if((have.tenshou||0)<want.tenshou+(over&&t>=8?2:0)){const c={money:0,res:CHARS.tenshou.res};if(cpuCanPay(p,c,kp))opts.push({v:4200-(have.tenshou||0)*500,a:{kind:"gen",i,char:"tenshou"}})}
     if(b.level>=2&&(have.kuzoku||0)<want.kuzoku+(over&&t>=8?2:0)){const c={money:0,res:CHARS.kuzoku.res};if(cpuCanPay(p,c,kp))opts.push({v:2500+FLAG_FEE*cpuLeft(g)*0.5-(have.kuzoku||0)*600,a:{kind:"gen",i,char:"kuzoku"}})}
   }
@@ -1750,7 +1763,8 @@ function cpuBuildOptions(g,p){
     const lmB=landmarkBuilt(p);
     if(!lmB&&LM[p.landmarkId].ok(p))add("landmark",{money:LM[p.landmarkId].money,res:LM[p.landmarkId].res},cpuLmValue(g,p)-2*CPU_PT,top);
     for(const f of ["mine","lab","shrine"])add(f,BUILD[f],cpuFacValue(g,p,f)+(f==="lab"&&!lmB&&p.landmarkId==="toudai"&&countFac(p,"lab")<2&&g.turn<=13?4500:0),top);
-    if(nb<(s?3:2)||(nb<4&&g.turn<=12&&p.money>6000)){const v=nb===0?9000:nb===1?(g.turn<=12?4500:1500):nb===2?(g.turn<=13?2500:600):800;add("base",BUILD.base,v,top)}
+    if(nb<(s?3:2)||(nb<4&&g.turn<=12&&p.money>6000)){const v=nb===0?9000:nb===1?(g.turn<=12?4500:1500):nb===2?(g.turn<=13?2500:600):800;add("base",BUILD.base,v,(!cpuOld(p)&&s)?sq.reduce((a,i)=>{const sc=x=>posVal(x)-900*cpuExposed(p,x);return sc(i)>sc(a)?i:a},top):top)}
+    /* ↑強い：空賊基地は、縦横の隣に空きマスが少ない（竜騎士が攻撃の足場を作りにくい）ところに建てる */
     const C=cap(p);const inc=cpuIncome(p,g.turn+1);const over=RES.reduce((a,r)=>a+Math.max(0,p.res[r]+inc[r]*2-C),0);
     add("warehouse",BUILD.warehouse,Math.min(3500,over*45)+(countKind(p,"warehouse")===0&&LM[p.landmarkId].id==="jousai"&&!lmB?3500:0),top);
     if(p.marketLost&&!p.grid.some(x=>x&&x.kind==="market"))add("market",MARKET_REBUILD,4500+Math.min(3000,RES.reduce((a,r)=>a+Math.max(0,p.res[r]-15),0)*40),top);
@@ -1765,7 +1779,8 @@ function cpuBuildOptions(g,p){
     if(L===3)v=top<3?(g.turn<=(cpuOld(p)?15:17)?(g.turn>=6?16000:11000):3000):(g.turn<=14?7000:1500);
     /* 2つ目のLv3基地：竜騎士を2か所で作れるようにする（1か所だと、壊されると止まる） */
     if(L===3&&top>=3&&!cpuOld(p)&&g.turn<=16&&bases(p).filter(x=>alive(x.b)&&x.b.level>=3).length<2)v=Math.max(v,s?11000:8000);
-    if(L===4)v=(left>=4?9000:left>=2?2500:500)+300*left;
+    /* Lv4：竜騎士王を作るための大事な一歩。まだLv4がなければ高く見る（王は完成まで3ターン）。狙われにくい基地を優先 */
+    if(L===4)v=!cpuOld(p)&&!bases(p).some(x=>alive(x.b)&&x.b.level>=4)?(left>=5?22000:left>=4?14000:left>=2?2500:500)+800*left-1500*cpuExposed(p,i):(left>=4?9000:left>=2?2500:500)+300*left;
     if(L===4&&bases(p).filter(x=>alive(x.b)&&x.b.level>=4).length>=1)v*=0.55;
     out.push({a:{kind:"upgrade",r:Math.floor(i/8),c:i%8},cost,v});
   }
@@ -1786,7 +1801,7 @@ function cpuRepairValue(g,p,i,dur){
   let v=(b.kind==="landmark"?5:2)*CPU_PT+ringOf(i)*CPU_PT;
   if(p.owner[i]!==p.id)v+=CPU_PT;if(p.flags[i])v+=2*CPU_PT;
   if(b.kind==="fac")v+=left*8*CPU_RES*0.5;
-  if(b.kind==="base")v+=left>=2?2500+(!cpuOld(p)&&b.level>=3&&baseMaxLv(p)<3?4000:0):500;
+  if(b.kind==="base")v+=left>=2?2500+(!cpuOld(p)&&b.level>=3&&baseMaxLv(p)<3?4000:0)+(!cpuOld(p)&&b.level>=4&&g.turn+dur+3<=TOTAL_TURNS&&!bases(p).some(x=>alive(x.b)&&x.b.level>=4)?9000:0):500;
   if(b.kind==="landmark")v+=cpuLmValue(g,p)-5*CPU_PT;
   return v*(g.turn>=11?0.8:1);
 }
@@ -1808,7 +1823,12 @@ function cpuMilestone(g,p){
     if(lm.id==="jousai")return find(o=>o.a.kind==="build"&&o.a.what==="warehouse");return null};
   const land=()=>(!lmB&&lm.ok(p)&&t<=(s?15:14))?find(o=>o.a.kind==="build"&&o.a.what==="landmark"):null;
   const lv3=()=>(baseMaxLv(p)<3&&t<=(cpuOld(p)?15:17))?upTo(3):null;
+  /* 2ラウンド目：Lv4にできるようになったら、Lv4（→竜騎士王）を最優先。Lv3の基地のうち狙われにくいものを選ぶ */
+  const lv4=()=>{if(cpuOld(p)||g.round!==2||t>16||t<lv4Turn(g,p)||bases(p).some(({b})=>alive(b)&&b.level>=4))return null;
+    const ups=opts.filter(o=>o.a.kind==="upgrade"&&(p.grid[o.a.r*8+o.a.c]||{}).level===3);if(!ups.length)return null;
+    return ups.reduce((a,o)=>cpuExposed(p,o.a.r*8+o.a.c)<cpuExposed(p,a.a.r*8+a.a.c)?o:a)};
   if(s&&t>=5&&baseMaxLv(p)<3)steps.push(lv3,cond,land);else steps.push(cond,land,lv3);
+  if(g.round===2)steps.unshift(lv4);
   /* 資材が2ターンで集まらないものは飛ばして、次の目標へ（足踏みしない） */
   const inc=cpuIncome(p,t+1);let first=null;
   for(const f of steps){const o=f();if(!o)continue;first=first||o;
@@ -2049,7 +2069,8 @@ function cpuChoose(g,p){
   if(s&&g.turn>=12)bv+=Math.max(0,p.money-5000)*(g.turn>=16?0.5:0.3);
   const lastBuild=s&&g.turn===TOTAL_TURNS&&p.money>=6000&&bp.acts.length>=3;
   /* 大物（ランドマーク・Lv3）が今建てられるなら、何より先に建てる */
-  const ms=cpuMilestone(g,p);const msNow=ms&&canAfford(p,ms.cost)&&(ms.a.what==="landmark"||g.turn<=13);
+  const ms=cpuMilestone(g,p);const msNow=ms&&canAfford(p,ms.cost)&&(ms.a.what==="landmark"||g.turn<=13||(!cpuOld(p)&&g.round===2&&ms.a.kind==="upgrade"&&(p.grid[ms.a.r*8+ms.a.c]||{}).level===3));
+  /* ↑2ラウンド目のLv4（竜騎士王への道）も、払えるならすぐ建てる */
   opts.push({act:"build",v:bv,force:msNow||lastBuild});
   if(g.turn>INSPECT_AFTER){
     const inv=cpuBestInvasion(g,p);if(inv){opts.push({act:"invade",v:inv.v,inv});}
@@ -2338,13 +2359,14 @@ function renderTurn(v){
   ${stepsHTML(v)}
   <div class="sub">あなたのランドマーク：<b>${esc(myLm(me).name)}</b>（${esc(myLm(me).cond==="なし"?"条件なし":"条件："+myLm(me).cond)}）${me.kingDmg?`／キングへの攻撃 <b>${me.kingDmg}/7</b>`:""}</div>
   ${v.sub==="prep"?`<div class="sub">アクション選択：${v.others.map(o=>esc(o.name)+(o.decided?" ✓":" …")+(o.connected?"":"（切断中）")).join("／")||"なし"}</div>`:""}</div>`;
-  h+=statsHTML(me)+charsHTML(me);
-  if(v.sub==="repair")return h+repairAskHTML(v)+boardHTML(me,{})+logHTML(me);
-  if(v.sub==="ally"){const dl0=destroyedList(me);return h+allyPanel(v)+boardHTML(me,{})+`<div class="panel"><div class="row"><button id="bsell">💰 売却</button>${dl0.length?`<button id="brepair">🔧 修繕</button>`:""}</div></div>`+logHTML(me)}
+  h+=charsHTML(me);
+  /* お金と資材は、マップのすぐ下に出す（v1.5.8） */
+  if(v.sub==="repair")return h+repairAskHTML(v)+boardHTML(me,{})+statsHTML(me)+logHTML(me);
+  if(v.sub==="ally"){const dl0=destroyedList(me);return h+allyPanel(v)+boardHTML(me,{})+statsHTML(me)+`<div class="panel"><div class="row"><button id="bsell">💰 売却</button>${dl0.length?`<button id="brepair">🔧 修繕</button>`:""}</div></div>`+logHTML(me)}
   const planning=(v.sub==="invade"&&ts.action==="invade"&&!ts.planDone)||(v.sub==="retake"&&ts.action==="retake"&&!ts.planDone);
-  if(planning)return h+plannerHTML(v)+logHTML(me);
+  if(planning)return h+plannerHTML(v)+statsHTML(me)+logHTML(me);
   if(t>INSPECT_AFTER)h+=`<div class="tabs"><button data-tab="me" class="${S.ui.tab==="me"?"on primary":""}">自分の島</button>${v.others.map(o=>`<button data-tab="${o.id}" class="${S.ui.tab===o.id?"on primary":""}">${esc(o.name)}の島</button>`).join("")}</div>`;
-  if(S.ui.tab!=="me"&&t>INSPECT_AFTER){const o=v.others.find(x=>x.id===S.ui.tab);if(o&&o.board){h+=legendHTML()+boardHTML(o.board,{readonly:true,caption:`${esc(o.name)}の島／ランドマーク：${esc(LM[o.board.landmarkId].name)}${o.board.sealedTurn===t?"／封鎖中":""}`})+othersBasesHTML(o.board,o.name);return h+logHTML(me)}}
+  if(S.ui.tab!=="me"&&t>INSPECT_AFTER){const o=v.others.find(x=>x.id===S.ui.tab);if(o&&o.board){h+=legendHTML()+boardHTML(o.board,{readonly:true,caption:`${esc(o.name)}の島／ランドマーク：${esc(LM[o.board.landmarkId].name)}${o.board.sealedTurn===t?"／封鎖中":""}`})+othersBasesHTML(o.board,o.name);return h+statsHTML(me)+logHTML(me)}}
   let hint="",ctrl="";
   const dl=destroyedList(me);
   const common=`<button id="bsell">💰 売却</button>${dl.length?`<button id="brepair">🔧 修繕</button>`:""}<button id="bundo" ${me.undoCount?"":"disabled"}>↶ 取り消し</button>`;
@@ -2370,6 +2392,7 @@ function renderTurn(v){
   h+=`<div class="hint">${hint}</div>`;
   if(t>INSPECT_AFTER)h+=legendHTML();
   h+=boardHTML(me,{targets:validTargets(me)});
+  h+=statsHTML(me);
   h+=`<div class="panel"><div class="row">${ctrl}</div></div>`;
   h+=logHTML(me);
   return h;
