@@ -180,7 +180,7 @@ body{word-break:auto-phrase;overflow-wrap:break-word}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.5.5（2026/12/14）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
+const VERSION = "v1.5.6（2026/12/15）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -1288,7 +1288,7 @@ function broadcast(){
   cpuSchedule();
 }
 async function hostCreate(name,resumeCode){
-  S.mode="host";S.code=resumeCode||makeCode();
+  S.cpuPaused=false;S.mode="host";S.code=resumeCode||makeCode();
   if(resumeCode){S.game=JSON.parse(localStorage.getItem("ukishima_host_"+resumeCode));S.game.players.forEach(p=>{if(p.id!=="P1")p.connected=false})}
   else{S.game=newGame();const p=newPlayer("P1",name);S.game.players.push(p)}
   S.seat="P1";
@@ -1458,6 +1458,7 @@ function timerTick(){
   g.timers=g.timers||defaultTimers();
   const sig=timerSig(g);
   if(sig!==g.timerSig){g.timerSig=sig;g.timerStart=Date.now();if(sig&&(g.timers[timerKey(g)]||{}).on)broadcast();return}
+  if(S.cpuPaused){if(g.timerStart)g.timerStart=Date.now();return} /* CPUを止めている間は制限時間も止める */
   const ti=timerInfo(g);if(!ti||ti.left>0)return;
   const ids=pendingIds(g);if(!ids.length)return;
   for(const id of ids){const err=safeApply(g,id,null,()=>proxyAct(g,id));
@@ -1534,6 +1535,8 @@ function openSettings(){
   const rw=$("#brewind");if(rw)rw.onclick=()=>{const H=S.hist||[];const prev=H[H.length-2];if(!prev)return;
     if(!confirm(`「${prev.label}」の始めに戻しますか？\n今のフェーズでの全員の操作は取り消されます。`))return;
     const e=rewindPhase();if(e){toast(e);return}d.close();
+    /* CPUだけのフェーズに戻したとき、すぐCPUが動いて先へ進んでしまわないよう、CPUを止めておく（「▶ CPUを動かす」で再開） */
+    if(S.game.players.some(isCpu)){S.cpuPaused=true;clearTimeout(S.cpuTimer);S.cpuTimer=null}
     if(S.mode==="local"&&!S.tut){try{localStorage.setItem("ukishima_local",JSON.stringify(S.game))}catch(x){}}
     toast(`「${prev.label}」の始めに戻しました`);broadcast()};
   const read=()=>{const o={};for(const [k] of TIMER_PHASES){const on=d.querySelector(`[data-ton="${k}"]`).checked;let sec=Math.round(+d.querySelector(`[data-tsec="${k}"]`).value||60);sec=Math.min(300,Math.max(5,sec));o[k]={on,sec}}return o};
@@ -1542,7 +1545,7 @@ function openSettings(){
   $("#tnone").onclick=()=>d.querySelectorAll("[data-ton]").forEach(c=>c.checked=false);
 }
 function localStart(names,rounds,cpus){
-  S.mode="local";S.code="LOCAL";S.game=newGame();S.game.rounds=rounds||1;
+  S.cpuPaused=false;S.mode="local";S.code="LOCAL";S.game=newGame();S.game.rounds=rounds||1;
   names.forEach((n,i)=>S.game.players.push(newPlayer("P"+(i+1),n)));
   (cpus||[]).forEach(lv=>addCpu(S.game,lv));
   S.seat="P1";startSetup(S.game);broadcast();
@@ -2136,7 +2139,7 @@ function cpuStepOnce(g){
 const CPU_DELAY=150;
 function cpuSchedule(){
   if(S.mode!=="host"&&S.mode!=="local")return;const g=S.game;
-  if(!g||S.cpuTimer||!g.players.some(isCpu))return;
+  if(!g||S.cpuTimer||S.cpuPaused||!g.players.some(isCpu))return;
   S.cpuTimer=setTimeout(()=>{S.cpuTimer=null;const g=S.game;if(!g)return;let moved=false;
     try{moved=cpuStepOnce(g)}catch(e){console.error(e)}
     if(moved){if(S.mode==="local"&&!S.tut){try{localStorage.setItem("ukishima_local",JSON.stringify(g))}catch(e){}}broadcast()}},CPU_DELAY);
@@ -2196,7 +2199,7 @@ function renderTitle(){
   if($("#bresume"))$("#bresume").onclick=()=>hostCreate(null,lastHost);
   $("#blocal").onclick=()=>{const n=+$("#lnum").value;const k=Math.min(n-1,+$("#lcpu").value);const lv=$("#lcpulv").value;
     askTutorial(()=>localStart(Array.from({length:n-k},(_,i)=>"P"+(i+1)),+$("#lrounds").value,Array.from({length:k},(_,i)=>lv==="mix"?(i%2?"strong":"normal"):lv)))};
-  if($("#blocalres"))$("#blocalres").onclick=()=>{S.mode="local";S.code="LOCAL";S.game=JSON.parse(localStorage.getItem("ukishima_local"));S.seat="P1";broadcast()};
+  if($("#blocalres"))$("#blocalres").onclick=()=>{S.cpuPaused=false;S.mode="local";S.code="LOCAL";S.game=JSON.parse(localStorage.getItem("ukishima_local"));S.seat="P1";broadcast()};
 }
 
 function render(){
@@ -2210,6 +2213,7 @@ function render(){
     const g=S.game;const doneP=p=>g.phase==="setup"?p.setupDone:g.phase==="inspect"?p.inspectDone:g.phase==="turn"?(g.sub==="prep"?p.ts.stage==="decided":g.sub==="repair"?!!p.ts.repairDone:!(p.ts.action==="build"&&!p.ts.buildDone)):false;
     h+=`<div class="tabs">${g.players.map(p=>`<button class="${p.id===S.seat?"on primary":""}" data-seat="${p.id}">${esc(p.name)}${doneP(p)?" ✓":""}</button>`).join("")}</div>`;
   }
+  if(S.cpuPaused&&(S.mode==="host"||S.mode==="local"))h+=`<div class="panel row" style="border-color:var(--warn);align-items:center"><div class="grow"><b>⏸ CPUを止めています</b><div class="sub">前のフェーズに戻したので、CPUは動きません（制限時間も止まります）。さらに前へ戻すこともできます。</div></div><button class="primary" id="bcpugo">▶ CPUを動かす</button></div>`;
   if(S.lost)h+=`<div class="panel" style="border-color:var(--warn)">接続が切れました。<button class="primary" id="brecon">再接続</button></div>`;
   else if(S.stale)h+=`<div class="panel" style="border-color:var(--warn)"><b>部屋を作った人の画面と通信できていません。</b><div class="sub">作った人の画面が閉じている・スリープしている・別のアプリに切り替わっている可能性があります。作った人は画面を開き直してください（再読み込みした場合は、タイトル画面の「前回の部屋を再開」）。自動で再接続を試しています。</div><div class="row" style="margin-top:6px"><button class="primary" id="brecon">今すぐ再接続</button></div></div>`;
   const cpuIds=new Set((v.lobby||[]).filter(x=>x.cpu).map(x=>x.id));
@@ -2736,6 +2740,7 @@ function bind(){
   document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>doAct({kind:"choose",action:b.dataset.act}));
   document.querySelectorAll("[data-gen]").forEach(b=>b.onclick=()=>{const [i,ch]=b.dataset.gen.split("|");doAct({kind:"gen",i:+i,char:ch})});
   on("brecon",()=>S.reconnect&&S.reconnect());
+  on("bcpugo",()=>{S.cpuPaused=false;if(S.game)S.game.timerSig=null;toast("CPUを動かします");broadcast()});
   on("bcopy",()=>{navigator.clipboard?.writeText($("#shareurl").value);toast("コピーしました")});
   on("bstart",()=>{startSetup(S.game);broadcast()});
   on("bset",()=>openSettings());
