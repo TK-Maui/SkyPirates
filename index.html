@@ -180,7 +180,7 @@ body{word-break:auto-phrase;overflow-wrap:break-word}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.5.9（2026/12/16）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
+const VERSION = "v1.6.0（2026/12/16）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -531,10 +531,6 @@ function startTurn(g,t){
       const addTxt=RES.filter(r=>add[r]).map(r=>RES_JA[r]+add[r]).join("・")||"なし";
       logP(g,p,`支給：${yen(m)}／資材 ${addTxt}${lost?`（上限超過で${lost}個消滅）`:""}`);
     }
-    // ナワバリ料：自分の島に立っているほかの人の旗1本につき FLAG_FEE を旗の持ち主へ
-    {const got={};for(let i=0;i<64;i++){const fl=p.flags[i];if(!fl||fl===p.id)continue;const m=Math.min(FLAG_FEE,p.money);if(m<=0)break;p.money-=m;got[fl]=(got[fl]||0)+m}
-     for(const [fid,m] of Object.entries(got)){const q=P_OF(g,fid);if(!q)continue;q.money+=m;p.stats.feePaid=(p.stats.feePaid||0)+m;q.stats.feeGot=(q.stats.feeGot||0)+m;
-       logP(g,p,`ナワバリ料：${q.name}の旗${m/FLAG_FEE|0}本ぶん ${yen(m)} を払った`);logP(g,q,`ナワバリ料：${p.name}の島の旗から ${yen(m)} を受け取った`)}}
     // 生成中キャラの完成
     for(const {b} of bases(p)){
       if(alive(b)&&b.gen&&b.gen.readyTurn<=t){p.chars.push({id:++p.charSeq,type:b.gen.type,base:b.label,restUntil:0,up:b.gen.up||null});logP(g,p,`${CHARS[b.gen.type].name}が完成（空賊基地${b.label}）`);b.gen=null}
@@ -542,8 +538,37 @@ function startTurn(g,t){
     refreshLv4(p,t);
     p.ts=freshTs();p.undo=[];
   }
+  settleFlagFees(g,t);
   logG(g,`ターン${t}開始`);
   if(g.rounds===2&&g.round===2&&t===INSPECT_AFTER+1)startAllyPhase(g);
+}
+/* ナワバリ料（v1.5.5・12月16日に細部を決定）：全員の支給のあとにまとめて精算する
+   - 自分の島に立っているほかの人の旗1本につき FLAG_FEE を旗の持ち主へ
+   - 封鎖のターン（キングが瀕死になった次のターン）の人は払わない（受け取りはする）
+   - おたがいに旗を立て合っているときは、本数を差し引いて多い方だけが払う
+   - 払うのは支給のあとの所持金から（このターンに受け取るナワバリ料は使えない。全員同時に計算）。足りなければあるだけ払い、払えなかった分は消える
+   - 足りないときの順番：差し引き後の本数が多い相手から1本ずつ順番に（同じ本数なら今の得点が高い相手から、それも同じなら席の順） */
+function settleFlagFees(g,t){
+  const P=g.players,seat=id=>P.findIndex(x=>x.id===id);
+  const n={};for(const a of P){n[a.id]={};if(a.sealedTurn===t)continue;
+    for(let i=0;i<64;i++){const fl=a.flags[i];if(fl&&fl!==a.id&&P_OF(g,fl))n[a.id][fl]=(n[a.id][fl]||0)+1}}
+  for(const a of P)if(a.sealedTurn===t&&a.flags.some(f=>f&&f!==a.id))logP(g,a,`ナワバリ料：島が封鎖されているので、このターンは払わない`);
+  const owe={};for(const a of P)owe[a.id]={};
+  for(let x=0;x<P.length;x++)for(let y=x+1;y<P.length;y++){const a=P[x].id,b=P[y].id;const ab=n[a][b]||0,ba=n[b][a]||0;
+    if(ab>ba)owe[a][b]=ab-ba;else if(ba>ab)owe[b][a]=ba-ab;
+    else if(ab>0){logP(g,P[x],`ナワバリ料：${P[y].name}とおたがいに旗${ab}本ずつなので、差し引きで払わない・もらわない`);logP(g,P[y],`ナワバリ料：${P[x].name}とおたがいに旗${ab}本ずつなので、差し引きで払わない・もらわない`)}}
+  const tr=[];const sc={};const scoreOf=id=>sc[id]!=null?sc[id]:(sc[id]=score(g,P_OF(g,id)).total);
+  for(const a of P){const cs=Object.keys(owe[a.id]);if(!cs.length)continue;
+    cs.sort((x,y)=>owe[a.id][y]-owe[a.id][x]||(owe[a.id][y]===owe[a.id][x]?scoreOf(y)-scoreOf(x):0)||seat(x)-seat(y));
+    const rem={},paid={},units={};cs.forEach(c=>{rem[c]=owe[a.id][c];paid[c]=0;units[c]=0});
+    let budget=a.money;let left=cs.reduce((s,c)=>s+rem[c],0);
+    while(left>0&&budget>0){for(const c of cs){if(rem[c]<=0)continue;if(budget<=0)break;const m=Math.min(FLAG_FEE,budget);budget-=m;paid[c]+=m;units[c]++;rem[c]--;left--}}
+    for(const c of cs)tr.push({a,c,m:paid[c],units:units[c],owe:owe[a.id][c],mutual:(n[c][a.id]||0)>0})}
+  for(const x of tr){const q=P_OF(g,x.c);const a=x.a;
+    const note=(x.mutual?`（おたがいの旗を差し引いて${x.owe}本）`:"")+(x.m<x.owe*FLAG_FEE?`（お金が足りず、${yen(x.owe*FLAG_FEE-x.m)}は払えずに消えた）`:"");
+    if(x.m<=0){logP(g,a,`ナワバリ料：${q.name}の旗${x.owe}本ぶん、お金がなくて払えなかった（払えなかった分は消える）`);continue}
+    a.money-=x.m;q.money+=x.m;a.stats.feePaid=(a.stats.feePaid||0)+x.m;q.stats.feeGot=(q.stats.feeGot||0)+x.m;
+    logP(g,a,`ナワバリ料：${q.name}の旗${x.owe}本ぶん ${yen(x.m)} を払った${note}`);logP(g,q,`ナワバリ料：${a.name}の島の旗から ${yen(x.m)} を受け取った${note}`)}
 }
 function snap(p){p.undo.push(JSON.stringify({money:p.money,res:p.res,grid:p.grid,king:p.king,kingFrom:p.kingFrom||null,ts:p.ts,stats:p.stats,chars:p.chars,charSeq:p.charSeq,marketLost:p.marketLost}))}
 /* キングが動けるマス：周囲8マスの自分の領土。ただし直前のターンにいたマス（1つ前の移動の元のマス）には戻れない */
