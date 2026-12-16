@@ -180,7 +180,7 @@ body{word-break:auto-phrase;overflow-wrap:break-word}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.6.1（2026/12/17）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
+const VERSION = "v1.6.2（2026/12/17）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -481,10 +481,15 @@ function genChain(kr,kc){
       if(!cand.length){ok=false;break}
       path.push(cand[rnd(cand.length)]);
     }
-    if(ok)return path.slice(1);
+    if(ok&&!chainOneHit(path.slice(1)))return path.slice(1);
   }
   return null;
 }
+/* 最初の3つの施設が、竜騎士1体の攻撃範囲（侵略の向き）にまとめて入ってしまう並びか（v1.6.2：そうならないように並べ直す。
+   竜騎士が立てない施設のマスは、立つ場所から外す） */
+function chainOneHit(ch){const sqs=ch.map(([r,c])=>idx(r,c));
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){if(sqs.includes(idx(r,c)))continue;const rg=rangeOf(r,c,+1);if(sqs.every(x=>rg.includes(x)))return true}
+  return false}
 function placeKing(g,p,r,c){
   if(g.phase!=="setup")return "今はキングを置けません";
   if(p.setupDone)return "もう置いています";
