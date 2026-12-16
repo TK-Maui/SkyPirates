@@ -180,7 +180,7 @@ body{word-break:auto-phrase;overflow-wrap:break-word}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.6.0（2026/12/16）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
+const VERSION = "v1.6.1（2026/12/17）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -547,7 +547,8 @@ function startTurn(g,t){
    - 封鎖のターン（キングが瀕死になった次のターン）の人は払わない（受け取りはする）
    - おたがいに旗を立て合っているときは、本数を差し引いて多い方だけが払う
    - 払うのは支給のあとの所持金から（このターンに受け取るナワバリ料は使えない。全員同時に計算）。足りなければあるだけ払い、払えなかった分は消える
-   - 足りないときの順番：差し引き後の本数が多い相手から1本ずつ順番に（同じ本数なら今の得点が高い相手から、それも同じなら席の順） */
+   - 足りないときの順番：差し引き後の本数が多い相手から1本ずつ順番に（同じ本数なら今の得点が高い相手から、それも同じなら抽選。
+     抽選はゲームの乱数を使い、お金が足りなくて本数も得点も同じ相手がいるときだけ引く） */
 function settleFlagFees(g,t){
   const P=g.players,seat=id=>P.findIndex(x=>x.id===id);
   const n={};for(const a of P){n[a.id]={};if(a.sealedTurn===t)continue;
@@ -560,6 +561,11 @@ function settleFlagFees(g,t){
   const tr=[];const sc={};const scoreOf=id=>sc[id]!=null?sc[id]:(sc[id]=score(g,P_OF(g,id)).total);
   for(const a of P){const cs=Object.keys(owe[a.id]);if(!cs.length)continue;
     cs.sort((x,y)=>owe[a.id][y]-owe[a.id][x]||(owe[a.id][y]===owe[a.id][x]?scoreOf(y)-scoreOf(x):0)||seat(x)-seat(y));
+    let lot=false;
+    if(a.money<cs.reduce((s,c)=>s+owe[a.id][c],0)*FLAG_FEE){ // 足りないときだけ：本数も得点も同じ相手どうしの順番を抽選
+      for(let x=0;x<cs.length;){let y=x+1;while(y<cs.length&&owe[a.id][cs[y]]===owe[a.id][cs[x]]&&scoreOf(cs[y])===scoreOf(cs[x]))y++;
+        for(let i=y-1;i>x;i--){const j=x+Math.floor(gameRand(g)*(i-x+1));[cs[i],cs[j]]=[cs[j],cs[i]];lot=true}x=y}}
+    if(lot)logP(g,a,`ナワバリ料：本数も得点も同じ相手がいたので、払う順番を抽選した（${cs.map(c=>P_OF(g,c).name).join("→")}）`);
     const rem={},paid={},units={};cs.forEach(c=>{rem[c]=owe[a.id][c];paid[c]=0;units[c]=0});
     let budget=a.money;let left=cs.reduce((s,c)=>s+rem[c],0);
     while(left>0&&budget>0){for(const c of cs){if(rem[c]<=0)continue;if(budget<=0)break;const m=Math.min(FLAG_FEE,budget);budget-=m;paid[c]+=m;units[c]++;rem[c]--;left--}}
