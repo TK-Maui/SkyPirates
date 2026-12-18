@@ -203,7 +203,7 @@ body{word-break:auto-phrase;overflow-wrap:break-word}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.6.5（2026/12/18）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
+const VERSION = "v1.6.6（2026/12/19）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -2927,7 +2927,7 @@ const TUT=[
   <div class="sub">画面の上の「🧙 マスター」の枠に、次にやることが出る。「目次」から好きなセクションに飛べるし、「説明」で読み直せるぞ。</div>`},
  /* ---------- 前半 ---------- */
  {half:"前半",sec:"キングの配置",setup:()=>{if(S.game.phase!=="setup")tutNewGame()},pop:()=>`<h3>👑 キングを置く</h3><p>まずは島の主、<span class="tk">キング</span>を置く。置けるのは<span class="tn">7列目</span>か<span class="tn">8列目</span>だけじゃ。</p>
-  <p>置くと、<span class="tk">生産施設3つ</span>（①②③）と<span class="tk">売却所</span>（💰）が自動で並ぶ。①②③は、キングが<span class="tn">1・2・3ターン目</span>に止まれるマスじゃ。</p>
+  <p>置くと、<span class="tk">生産施設3つ</span>（①②③）と<span class="tk">売却所</span>（💰）が自動で並ぶ。①②③は、キングが<span class="tn">1・2・3ターン目</span>に止まれるマスに<span class="tk">ランダムで配置される</span>。</p>
   ${tutFig([tutMini([1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7],{"7,0":["","ok"],"7,1":["","ok"],"7,2":["","ok"],"7,3":["","ok"],"7,4":["","ok"],"7,5":["","ok"],"7,6":["","ok"],"7,7":["","ok"],"8,0":["","ok"],"8,1":["","ok"],"8,2":["","ok"],"8,3":["👑","king"],"8,4":["","ok"],"8,5":["","ok"],"8,6":["","ok"],"8,7":["","ok"],"7,4":["①","fac"],"6,4":["②","fac"],"5,5":["③","fac"],"3,3":["💰","fac"]},{size:18}),"緑＝キングを置けるマス。例：8-Dに置くと、①②③と💰がこう並ぶ"])}`,
   fk:"king",task:"光っているマス（7列目か8列目）をタップして、キングを置こう",done:(g,me)=>me.setupDone},
  {half:"前半",sec:"生産施設と売却所",setup:()=>tutEarly("move"),pop:()=>`<h3>🏭 生産施設と売却所の開放</h3>
