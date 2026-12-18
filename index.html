@@ -165,6 +165,8 @@ dialog.tutdim button:not(.tutglow):not(#dclose){opacity:.35}
 .tmini i.own{background:rgba(47,111,214,.22);border-color:var(--accent)}
 .tmini i.fac{background:rgba(47,111,214,.10)}
 .tmini i.dim{opacity:.45}
+.tchar{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.tchar:first-child{border-top:none}
+.tchar .ic{font-size:26px;line-height:1;width:34px;text-align:center;flex:none}.tchar .nm{font-weight:700;font-size:15px}.tchar .nm small{font-weight:400;color:var(--sub);margin-left:6px}.tchar .ds{font-size:13px;margin-top:2px}
 .tpm{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin:6px 0}.tpm .ic{font-size:18px;text-align:center}
 .tutpop h3{margin:0 0 6px}.tutpop ul,.tutpop ol{margin:4px 0 0 18px;padding:0}.tutpop li{margin:2px 0}.tutpop p{margin:6px 0}
 
@@ -203,7 +205,7 @@ body{word-break:auto-phrase;overflow-wrap:break-word}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.6.6（2026/12/19）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
+const VERSION = "v1.6.7（2026/12/19）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
@@ -238,6 +240,7 @@ const CHARS = {
   ryukishi:{name:"竜騎士",lv:3,time:1,res:{taku:7,hane:10,kumo:10,kome:10,mizu:10},eff:"攻撃範囲5マスに単発"},
   ryuou:{name:"竜騎士王",lv:4,time:3,res:{ishi:5,kome:10,mizu:10},eff:"初期は竜騎士と同じ。生成中に強化して育てる（空賊基地Lv4が必要。2ラウンド目のみ。覚醒した人は11ターン目から、それ以外は1ラウンド目の順位で12〜14ターン目から）"},
 };
+const CHAR_KEYS = Object.keys(CHARS); // キャラの並び：天翔使い→空賊→竜騎士→竜騎士王（基地のレベル順）
 const STRENGTH = {
   houkou:{name:"咆哮（竜騎士王の強化）",res:{ishi:7,taku:7},eff:"攻撃回数+1（3回まで）"},
   shinsou:{name:"伸槍（竜騎士王の強化）",res:{hane:7,kumo:7},eff:"攻撃範囲+3マス（3回まで）"},
@@ -936,7 +939,9 @@ function squadTypes(sq){const o={};for(const [k,n] of Object.entries((sq&&sq.sel
 function kingStat(up){const h=(up&&up.houkou)||0,s=(up&&up.shinsou)||0,k=up&&up.kamui;return `攻撃${1+h}回・範囲${s?"+"+s+"列":"通常"}${k?"・神威（領土も取る）":""}`}
 function kingLabel(up){return `${upText(up)}／${kingStat(up)}`}
 function upText(up){if(!up)return "強化なし";const t=[];if(up.houkou)t.push("咆哮"+up.houkou);if(up.shinsou)t.push("伸槍"+up.shinsou);if(up.kamui)t.push("神威");return t.join("・")||"強化なし"}
-function squadText(sq){const o=normSquad(sq);const t=Object.entries(o.sel).map(([k,n])=>{const [b,ty]=k.split("|");return `${CHARS[ty].name}×${n}（基地${b}）`});if(o.kings.length)t.push("竜騎士王×"+o.kings.length);return t.join("・")||"なし"}
+/* 基地ごと、基地の中はキャラのレベル順（天翔使い→空賊→竜騎士）に並べる */
+function baseCharCmp(a,b){const [ba,ta]=a.split("|"),[bb,tb]=b.split("|");return ba<bb?-1:ba>bb?1:CHAR_KEYS.indexOf(ta)-CHAR_KEYS.indexOf(tb)}
+function squadText(sq){const o=normSquad(sq);const t=Object.entries(o.sel).sort((x,y)=>baseCharCmp(x[0],y[0])).map(([k,n])=>{const [b,ty]=k.split("|");return `${CHARS[ty].name}×${n}（基地${b}）`});if(o.kings.length)t.push("竜騎士王×"+o.kings.length);return t.join("・")||"なし"}
 function kingPower(c){return 1+((c.up&&c.up.houkou)||0)}
 function attackPower(p){const sq=p.ts.squad||{};let n=squadTypes(sq).ryukishi||0;for(const id of (sq.kings||[])){const c=p.chars.find(x=>x.id===+id);if(c)n+=kingPower(c)}return n}
 function validateSquad(g,p,target,squad){
@@ -2410,7 +2415,7 @@ function charsHTML(me){
     return `<div class="sub baserow"><button data-binfo="${esc(b.label)}" class="mini">基地${esc(b.label)}（Lv${b.level}）</button> ${list}${gen} ${st}</div>`}).join("")}
     ${me.chars.some(c=>c.floating)?`<div class="sub" style="color:var(--warn)">浮いているキャラ：${me.chars.filter(c=>c.floating).map(c=>CHARS[c.type].name+"（基地"+c.base+"）").join("・")}（その空賊基地を修繕すると戻ってきます。修繕しない限り戻りません）</div>`:""}
     <div class="sub">基地を押すと、侵略可能・休息中・生成中のキャラを確認できます。</div>
-    <div class="sub">今出撃できる：${Object.entries(me.usable).map(([k,n])=>CHARS[k].name+"×"+n).join("・")||"なし"}（1回${me.maxUnits}体まで）</div></div>`;
+    <div class="sub">今出撃できる：${Object.entries(me.usable).sort((x,y)=>CHAR_KEYS.indexOf(x[0])-CHAR_KEYS.indexOf(y[0])).map(([k,n])=>CHARS[k].name+"×"+n).join("・")||"なし"}（1回${me.maxUnits}体まで）</div></div>`;
 }
 function destroyedList(me){return me.grid.map((b,i)=>b&&b.destroyed&&b.kind!=="market"?{b,i}:null).filter(Boolean)}
 function renderTurn(v){
@@ -2536,7 +2541,7 @@ function plannerHTML(v){
   const full=mode==="invade"?false:P.units.length>=me.maxUnits;
   const kingPool=mode==="invade"?((me.ts.squad||{}).kings||[]).map(id=>me.chars.find(k=>k.id===+id&&k.type==="ryuou")).filter(Boolean):me.kingsUsableR;
   const kingLeft=kingPool.filter(k=>!P.units.some(u=>u.type==="ryuou"&&u.id===k.id));
-  const roster=(Object.keys(pool).sort().map(k=>{const [bl,ty]=k.split("|");const dis=full||left(k)<=0;
+  const roster=(Object.keys(pool).sort(baseCharCmp).map(k=>{const [bl,ty]=k.split("|");const dis=full||left(k)<=0;
     return `<button data-pick="${esc(k)}" class="${P.pick===k?"on primary":""}" ${dis?"disabled":""}>${CHARS[ty].name}<small>基地${esc(bl)}・残り${Math.max(0,left(k))}</small></button>`}).join("")+
     kingLeft.map(k=>`<button data-pick="ryuou:${k.id}" class="${P.pick==="ryuou:"+k.id?"on primary":""}" ${full?"disabled":""}>竜騎士王（基地${esc(k.base)}）<small>${esc(kingLabel(k.up))}</small></button>`).join(""))||(P.units.length?`<div class="sub">編成したキャラを全員配置しました。下の「確定」を押してください</div>`:`<div class="sub">出撃できるキャラがいません</div>`);
   const cnt={};const range=new Set();const add=(i,x)=>{cnt[i]=cnt[i]||{};cnt[i][x]=(cnt[i][x]||0)+1};
@@ -2584,7 +2589,7 @@ function planTap(r,c){
   const P=S.ui.plan;if(!P.pick){toast("先に出すキャラを選んでください");return}
   if(S.view.sub==="invade"&&String(P.pick).endsWith("|tenshou")){const isl=S.view.others.find(o=>o.id===P.target).board;
     if(!P.first&&tenBlockedView(isl,idx(r,c))){toast("天翔使いの1マス目は、建物やキングがいるマスを選べません");return}}
-  /* 竜騎士・竜騎士王・空賊は、光っているマスにだけ置ける */
+  /* 空賊・竜騎士・竜騎士王は、光っているマスにだけ置ける */
   if(!String(P.pick).endsWith("|tenshou")&&P.tg&&!P.tg.includes(idx(r,c))){
     const inv=S.view.sub==="invade";const k=String(P.pick).endsWith("|kuzoku");
     toast(k?(P.units.some(u=>u.type==="kuzoku"&&u.r===r&&u.c===c)?"旗は1マスに1本なので、空賊も1マスに1体だけです":inv?"空賊は、光っているマス（自分の領土か、天翔使いで取る予定のマス）にだけ置けます":"空賊は、敵の旗があるマスにだけ置けます"):(inv?"光っているマス（自分の領土か、天翔使いで取る予定のマス）にだけ置けます。先に天翔使いで足場を作りましょう":"光っているマス（自分の領土）にだけ置けます"));return}
@@ -2905,6 +2910,8 @@ function tutOp(){return S.game&&P_OF(S.game,"P2")}
 const tutFlow=(items)=>`<div class="tflow">${items.map((x,i)=>(i?`<span class="ar">→</span>`:"")+`<div class="st"><div class="ic">${x[0]}</div><div class="t">${x[1]}</div>${x[2]?`<div class="d">${x[2]}</div>`:""}</div>`).join("")}</div>`;
 /* 並べるだけ（矢印なし） */
 const tutCards=(items)=>tutFlow(items).replace(/<span class="ar">→<\/span>/g,"");
+/* キャラの説明：[アイコン, 名前, 名前の横の小さい文字, 説明] */
+const tutChars=(rows)=>`<div style="margin:6px 0">${rows.map(([ic,nm,sm,ds])=>`<div class="tchar"><div class="ic">${ic}</div><div><div class="nm">${nm}${sm?`<small>${sm}</small>`:""}</div><div class="ds">${ds}</div></div></div>`).join("")}</div>`;
 const tutChips=(xs)=>`<div class="tchips">${xs.map(x=>`<span>${x}</span>`).join("")}</div>`;
 /* アイコンと説明の2列 */
 const tutPm=(rows)=>`<div class="tpm">${rows.map(([ic,t])=>`<div class="ic">${ic}</div><div>${t}</div>`).join("")}</div>`;
@@ -2975,13 +2982,14 @@ const TUT=[
  {half:"後半",sec:"キャラクターを作る",setup:()=>tutLate("gen"),pop:()=>`<h3>🧑‍✈️ キャラクターの作り方と能力</h3>
   <p>ここからは後半。あなたの島には、<b>Lv3の空賊基地</b>とキャラクターを用意しておいたぞ。</p>
   <p>キングを動かしたあとの<b>キャラ生成</b>で、空賊基地からキャラを作る（<span class='tk'>基地1つにつき1回1体</span>）。作れるキャラは<span class='tk'>基地のレベル</span>で決まる。</p>
-  ${tutPm([["🕊️","<b>天翔使い</b>　<span class='tn'>Lv1</span>・羽根3・神水3・<span class='tg'>すぐ</span><br>選んだマスと隣の<span class='tk'>2マスを自分の領土</span>に（侵略では足場づくり）"],["🏴‍☠️","<b>空賊</b>　<span class='tn'>Lv2</span>・雲5・神米5・<span class='tg'>すぐ</span><br>自分の領土に<span class='tk'>🚩旗</span>を立てる（1本2点＋ナワバリ料）"],["🐉","<b>竜騎士</b>　<span class='tn'>Lv3</span>・タク7・羽根10・雲10・神米10・神水10・<span class='tw'>1ターン後</span><br><span class='tk'>前の3マス＋左右</span>の5マスを攻撃"],["🐲","<b>竜騎士王</b>　<span class='tn'>Lv4</span>・石5・神米10・神水10・<span class='tw'>3ターン後</span><br>2ラウンド目だけ。強化して攻撃回数・範囲を増やせる"]])}
+  ${tutChars([["🕊️","天翔使い","基地Lv1・すぐ完成","資材：羽根3・神水3<br>選んだマスと隣の<span class='tk'>2マスを自分の領土</span>に（侵略では足場づくり）"],["🏴‍☠️","空賊","基地Lv2・すぐ完成","資材：雲5・神米5<br>自分の領土に<span class='tk'>🚩旗</span>を立てる（1本2点＋ナワバリ料）"],["🐉","竜騎士","基地Lv3・<span class='tw'>1ターン後</span>に完成","資材：タク7・羽根10・雲10・神米10・神水10<br><span class='tk'>前の3マス＋左右</span>の5マスを攻撃"],["🐲","竜騎士王","基地Lv4・<span class='tw'>3ターン後</span>に完成","資材：石5・神米10・神水10<br>2ラウンド目だけ。強化して攻撃回数・範囲を増やせる"]])}
   ${tutPm([["⚓","キャラは作った基地に所属する。<span class='tw'>基地を壊されると出撃できない</span>"],["💤","<b>侵略</b>に出たキャラは、次のターンは<b>休息</b>（侵略には出られないが、<span class='tg'>奪還には出せる</span>）"]])}`,
   fk:"genRyu",task:"キャラ生成で、空賊基地Aの<b>竜騎士</b>を作ってみよう",done:(g,me)=>me.ts.genBases.length>0},
  {half:"後半",sec:"侵略",setup:()=>tutLate("choose"),pop:()=>`<h3>⚔️ 侵略のルール</h3>
-  ${tutFlow([["📋","編成","攻める島とキャラを決める<br>遠征コスト<b>1,000</b>"],["📍","配置","相手の島にキャラを置く"],["💥","処理","🕊️→🏴‍☠️→🐉 の順"]])}
-  ${tutFig([tutMini([3,4,5],[1,2,3,4],{"3,2":["🕊️","own"],"3,3":["＋","own"],"4,1":["🏠",""],"4,3":["🏠",""]},{size:24}),"① 🕊️天翔使い：選んだマスと隣の<b>2マス</b>があなたの足場（青）に"],[tutMini([3,4,5],[1,2,3,4],{"3,2":["🐉","own"],"3,1":["▲","hit"],"3,3":["▲","hit"],"4,1":["🏠","hit"],"4,2":["▲","hit"],"4,3":["🏠","hit"]},{size:24}),"② 🐉竜騎士：足場に置くと<b>前の3マスと左右</b>（オレンジ）に1回ずつ攻撃"])}
-  ${tutPm([["🕊️","<b>天翔使い</b>：1マス目は建物やキングのいないマスだけ"],["🐉","<b>竜騎士</b>：<span class=\"tk\">光っているマス（自分の領土か、天翔使いで取る予定のマス）にだけ</span>置ける"],["🏴‍☠️","<b>空賊</b>：足場に🚩旗を立てる（<span class=\"tn\">1本2点</span>）。立っている間は毎ターン<span class=\"tn\">ナワバリ料"+yen(FLAG_FEE)+"</span>も入る"]])}
+  ${tutFlow([["📋","編成","攻める島とキャラを決める<br>遠征コスト<b>1,000</b>"],["📍","配置","相手の島にキャラを置く"],["💥","処理","天翔使い→空賊<br>→竜騎士 の順"]])}
+  ${tutFig([tutMini([3,4,5],[1,2,3,4],{"3,2":["🕊️","own"],"3,3":["＋","own"],"4,1":["🏠",""],"4,3":["🏠",""]},{size:24}),"① <b>🕊️ 天翔使い</b><br>選んだマスと隣の<b>2マス</b>があなたの足場（青）に"],[tutMini([3,4,5],[1,2,3,4],{"3,2":["🐉","own"],"3,1":["▲","hit"],"3,3":["▲","hit"],"4,1":["🏠","hit"],"4,2":["▲","hit"],"4,3":["🏠","hit"]},{size:24}),"② <b>🐉 竜騎士</b><br>足場に置くと<b>前の3マスと左右</b>（オレンジ）に1回ずつ攻撃"])}
+  <p style="margin-bottom:0">侵略に連れて行ける<span class="tk">キャラクター</span>：</p>
+  ${tutChars([["🕊️","天翔使い","まず足場をつくる","選んだマスと隣の2マスを、あなたの領土（足場）にする。1マス目は建物やキングのいないマスだけ"],["🏴‍☠️","空賊","旗を立てる","足場のマスに🚩旗を立てる。<span class='tn'>1本2点</span>。立っている間は毎ターン<span class='tn'>ナワバリ料"+yen(FLAG_FEE)+"</span>も入る"],["🐉","竜騎士","攻撃する","<span class='tk'>光っているマス（自分の領土か、天翔使いで取る予定のマス）にだけ</span>置ける。前の3マスと左右に攻撃"]])}
   <p>建物は<span class="tn">3回</span>（Lv4とランドマークは<span class="tn">5回</span>）当てると壊れる。一番多く当てた人に<span class="tg">3点＋500マリー</span>（ランドマークは5点＋1,500）。<b>キング</b>は<span class="tn">7回</span>で瀕死、<span class="tg">10点＋3,000マリー</span>。</p>
   <div class="sub">盤面のオレンジ枠が攻撃範囲。相手の建物をタップすると、耐久や得点が見られる。</div>`,
   fk:"invade",task:"「⚔ 侵略」を選んで練習相手の島へ。<b>天翔使いで足場を作り、その上に竜騎士を置いて</b>建物を攻撃しよう。竜騎士を<b>同じマスに重ねて配置する</b>と、同じ建物に重ねて当てられるぞ",
