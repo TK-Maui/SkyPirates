@@ -7,14 +7,14 @@
 <style>
 :root{
   --bg:#eef3f9; --panel:#ffffff; --ink:#1b2430; --sub:#5b6878; --line:#d5dde8;
-  --accent:#2f6fd6; --accent-ink:#fff; --warn:#c2410c; --ok:#15803d; --key:#7c3aed;
+  --accent:#2f6fd6; --accent-ink:#fff; --warn:#c2410c; --ok:#15803d; --key:#ea580c; --alert:#dc2626;
   --cell:#e7f0e3; --cell-enemy:#f6dcdc; --hi:#fde68a; --king:#b45309;
   --mine:#8b6f4e; --lab:#3b82b0; --shrine:#a0529b; --base:#475569; --wh:#6b7f3a; --mk:#b7791f; --lm:#c0392b;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0f1620; --panel:#18212d; --ink:#e6edf5; --sub:#98a6b8; --line:#2b3746;
-    --accent:#5b93ee; --accent-ink:#0b1220; --warn:#fb923c; --ok:#4ade80; --key:#c4b5fd;
+    --accent:#5b93ee; --accent-ink:#0b1220; --warn:#fb923c; --ok:#4ade80; --key:#fdba74; --alert:#f87171;
     --cell:#1f3326; --cell-enemy:#3a2226; --hi:#6b5b17; --king:#f59e0b;
   }
 }
@@ -146,7 +146,7 @@ dialog.tutdim button:not(.tutglow):not(#dclose){opacity:.35}
 /* チュートリアルの見せ方（v1.6.3）：大事な言葉・数字・注意の色分け、流れのチップ、ミニ盤面 */
 .tutpop .tk{font-weight:700;color:var(--key)}
 .tutpop .tn{font-weight:700;color:var(--accent)}
-.tutpop .tw{font-weight:700;color:var(--warn)}
+.tutpop .tw{font-weight:700;color:var(--alert)}
 .tutpop .tg{font-weight:700;color:var(--ok)}
 .tflow{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px;margin:8px 0}
 .tflow{flex-wrap:nowrap}.tflow .st{flex:1 1 0;min-width:0;border:1px solid var(--line);border-radius:10px;padding:5px 6px;text-align:center;background:var(--bg)}
@@ -203,7 +203,7 @@ body{word-break:auto-phrase;overflow-wrap:break-word}
 <script>
 "use strict";
 /* ================= 定数 ================= */
-const VERSION = "v1.6.4（2026/12/18）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
+const VERSION = "v1.6.5（2026/12/18）"; /* 変更履歴は CHANGELOG.md に書く。タイトルには今のバージョンだけを出す */
 const RES = ["ishi","taku","hane","kumo","kome","mizu"];
 const RES_JA = {ishi:"石",taku:"タク",hane:"羽根",kumo:"雲",kome:"神米",mizu:"神水"};
 const RES_FULL = {ishi:"不思議な石",taku:"タクミニウム",hane:"光沢の羽根",kumo:"浮遊雲",kome:"神米",mizu:"神水"};
